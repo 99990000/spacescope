@@ -39,7 +39,7 @@
 </main>
 <script>
 'use strict';
-const HISTORY_URL='https://aidb.si/d/orbital-launches-by-country-and-year.csv';
+const HISTORY_URL='https://aidb.si/api/v1/datasets/orbital-launches-by-country-and-year/rows?format=csv&limit=500';
 const LL2='https://ll.thespacedevs.com/2.3.0';
 let annual=[],states=[],upcoming=[],recent=[],charts={};
 const $=id=>document.getElementById(id);
