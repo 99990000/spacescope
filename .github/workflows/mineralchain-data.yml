@@ -24,8 +24,12 @@ jobs:
           set -euo pipefail
           mkdir -p mineralchain/data
           base="https://mineral.watch/map_data/data"
+          echo "Downloading countries.json"
+          curl --fail --location --silent --show-error --retry 4 --retry-delay 2 \
+            "https://mineral.watch/map_data/countries.json" -o "mineralchain/data/countries.json"
+          test -s "mineralchain/data/countries.json"
+
           files=(
-            countries.json
             copper-mine.json copper.json
             lithium-minerals.json lithium.json
             nickel-mine.json nickel.json
