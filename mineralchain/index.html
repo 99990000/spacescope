@@ -157,7 +157,7 @@ function rowsForCountry(code){
  });
  return out;
 }
-function getShare(rows){const total=rows.reduce((a,x)=>a+x.value,0);return total?rows.slice(0,3).reduce((a,x)=>a+x.value,0)/total*100:NaN}
+function getShare(rows){if(rows.length<5)return NaN;const total=rows.reduce((a,x)=>a+x.value,0);return total?rows.slice(0,3).reduce((a,x)=>a+x.value,0)/total*100:NaN}
 function initYears(ys){
  const min=ys[0],max=ys[ys.length-1];
  const yearOpts=ys.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
@@ -182,24 +182,28 @@ function svgNode(tag,attrs,text){
 }
 function chartBase(hostId,label){
  const host=$(hostId);host.innerHTML='';
- const svg=svgNode('svg',{viewBox:'0 0 620 260',role:'img','aria-label':label,preserveAspectRatio:'xMidYMid meet'});
+ const svg=svgNode('svg',{viewBox:'0 0 620 285',role:'img','aria-label':label,preserveAspectRatio:'xMidYMid meet'});
  host.appendChild(svg);return svg;
 }
+function axisTitle(svg,x,y,text,rotation){const attrs={x,y,fill:'#b4c1bc','font-size':'10','font-weight':'700','text-anchor':'middle'};if(rotation)attrs.transform='rotate('+rotation+' '+x+' '+y+')';svg.appendChild(svgNode('text',attrs,text))}
 function axisText(svg,x,y,text,anchor='middle'){
  svg.appendChild(svgNode('text',{x,y,fill:'#9aaba8','font-size':'10','text-anchor':anchor},text));
 }
 function renderBars(rows){
- const svg=chartBase('rankingChart','Horizontal bar chart of country rankings');
- if(!rows.length){$('rankingChart').innerHTML='<div class="empty">No reported values for the selected year and measure.</div>';return}
+ const svg=chartBase('rankingChart','Horizontal bar chart: reported quantity by country');
+ if(!rows.length){$('rankingChart').innerHTML='<div class="empty">No country values were published for this measure and year.</div>';return}
  const data=rows.slice(0,10),max=Math.max(...data.map(x=>x.value))||1;
  const left=142,top=12,rowH=22,barW=390;
  data.forEach((d,i)=>{
-  const y=top+i*rowH;axisText(svg,left-10,y+13,d.name.length>20?d.name.slice(0,18)+'…':d.name,'end');
+  const y=top+i*rowH;
+  axisText(svg,left-10,y+13,d.name.length>20?d.name.slice(0,18)+'…':d.name,'end');
   svg.appendChild(svgNode('rect',{x:left,y:y+3,width:barW,height:12,rx:4,fill:'#25343a'}));
-  svg.appendChild(svgNode('rect',{x:left,y:y+3,width:Math.max(1,d.value/max*barW),height:12,rx:4,fill:colors[i%colors.length]}));
-  axisText(svg,Math.min(607,left+Math.max(1,d.value/max*barW)+7),y+13,fmt(d.value),'start');
-  const title=svgNode('title',{},d.name+': '+full(d.value));svg.lastChild.appendChild(title);
+  const width=Math.max(1,d.value/max*barW);
+  svg.appendChild(svgNode('rect',{x:left,y:y+3,width,height:12,rx:4,fill:colors[i%colors.length]}));
+  axisText(svg,Math.min(607,left+width+7),y+13,fmt(d.value),'start');
+  const title=svgNode('title',{},d.name+': '+full(d.value)+' '+currentUnit());svg.lastChild.appendChild(title);
  });
+ axisTitle(svg,337,260,'Reported quantity ('+currentUnit()+')',0);
 }
 function renderLine(hostId,series,titleLabel){
  const svg=chartBase(hostId,titleLabel);
