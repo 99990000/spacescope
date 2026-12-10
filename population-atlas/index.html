@@ -29,7 +29,7 @@
 </header>
 <section class="intro">
  <div><div class="eyebrow">A global population observatory</div><h1>How the world grows, shifts and gathers.</h1><p>Explore six decades of population change. Compare countries, trace regional growth and see how the distribution of people across the world has evolved over time.</p></div>
- <aside class="intro-note"><b>DATA NOTE</b>Population is measured as the de facto population: all residents regardless of legal status or citizenship. Figures follow the World Bank's annual indicator series. The most recent year with broad country coverage is selected automatically.</aside>
+ <aside class="intro-note"><b>DATA NOTE</b>Population is measured as the de facto population: all residents regardless of legal status or citizenship. Figures follow the World Bank's annual indicator series. The dashboard uses a bundled World Bank dataset, so the charts and filters do not depend on a live API request.</aside>
 </section>
 <section class="controls">
  <div class="control"><label for="fromYear">START YEAR</label><select id="fromYear" disabled></select></div>
@@ -61,17 +61,17 @@
 </section>
 <div class="section-title"><h2>About the numbers</h2><span>SOURCE &amp; DEFINITIONS</span></div>
 <section class="panel source">
- <p><b>Primary data source</b><br>World Bank, World Development Indicators — <a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_blank" rel="noreferrer">Population, total (SP.POP.TOTL)</a>. Population estimates are annual and country-level. Values shown are the latest data returned by the API; countries may have different latest observation years.</p>
- <p><b>Methodology and limitations</b><br>Regional shares are calculated by summing country observations for the selected end year. Countries without a value in a given year are excluded from that year's calculation. Year-on-year change compares a country's selected end-year value with its prior-year observation. World Bank aggregates are not added to country totals, to avoid double counting.</p>
+ <p><b>Primary data source</b><br>World Bank, World Development Indicators — <a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_blank" rel="noreferrer">Population, total (SP.POP.TOTL)</a>. Bundled from <a href="https://github.com/datasets/population" target="_blank" rel="noreferrer">DataHub population CSV</a>, with <a href="https://github.com/MafiAtUN/country-classification-commons" target="_blank" rel="noreferrer">World Bank region metadata</a>. Population estimates are annual, country-level midyear values. The latest observations in the bundled file run through 2025. The file is packaged by DataHub from the World Bank WDI series.</p>
+ <p><b>Methodology and limitations</b><br>The regional pie chart uses World Bank regional aggregate series directly. Country ranking tables exclude World Bank aggregate rows to avoid double counting. Countries without a value in a selected year are excluded from that year's ranking. Year-on-year change compares each country's selected end-year value with its previous-year observation.</p>
 </section>
-<footer class="footer"><span>POPULATION ATLAS · AN EXPLORATION OF HUMAN NUMBERS</span><span>DATA: WORLD BANK WDI · VISUALS: CHART.JS</span></footer>
+<footer class="footer"><span>POPULATION ATLAS · AN EXPLORATION OF HUMAN NUMBERS</span><span>DATA: WORLD BANK WDI / DATAHUB · VISUALS: CHART.JS</span></footer>
 </main>
 <script>
 'use strict';
-const API='https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=jsonP&prefix=PopulationAtlasCallback&per_page=20000&date=1960:2026';
+const DATA_URL='./population-data.json';
 const $=id=>document.getElementById(id);
 const COLORS=['#365f4d','#d56d52','#d6a84f','#6f90a2','#8d789a','#9aa66c','#c08b6c'];
-let countries=[],world={},years=[],charts={},currentData=null,callbackTimer=null,scriptNode=null,defaultEndYear=null;
+let countries=[],world={},regions={},years=[],charts={},defaultEndYear=null;
 const fmt=(n)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
 const short=(n)=>{n=Number(n||0);if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(0)+'K';return fmt(n)};
 const pct=(n)=>Number.isFinite(n)?(n>=0?'+':'')+n.toFixed(1)+'%':'—';
@@ -81,38 +81,14 @@ function worldAt(year){
  if(world[year]!=null)return world[year];
  return countries.reduce((s,c)=>s+(popAt(c,year)||0),0)||null;
 }
-function jsonpLoad(){
- return new Promise((resolve,reject)=>{
-  if(scriptNode)scriptNode.remove();
-  window.PopulationAtlasCallback=(payload)=>{clearTimeout(callbackTimer);scriptNode?.remove();scriptNode=null;resolve(payload);};
-  scriptNode=document.createElement('script');
-  scriptNode.src=API+'&_='+Date.now();
-  scriptNode.async=true;
-  scriptNode.onerror=()=>{clearTimeout(callbackTimer);scriptNode?.remove();scriptNode=null;reject(new Error('The World Bank data request could not be reached.'));};
-  callbackTimer=setTimeout(()=>{scriptNode?.remove();scriptNode=null;reject(new Error('The World Bank data request timed out.'));},25000);
-  document.head.appendChild(scriptNode);
- });
-}
 function normalize(payload){
- if(!Array.isArray(payload)||!Array.isArray(payload[1]))throw new Error('The World Bank response format was not recognised.');
- const rows=payload[1],map=new Map();world={};
- rows.forEach(r=>{
-  if(r.value===null||r.value===undefined||!r.date)return;
-  const y=Number(r.date),v=Number(r.value),code=r.countryiso3code;
-  if(!Number.isFinite(y)||!Number.isFinite(v))return;
-  if(code==='WLD'||r.country?.id==='WLD'){world[y]=v;return;}
-  const region=r.country?.region?.value,regionId=r.country?.region?.id;
-  if(!code||!regionId||regionId==='NA')return;
-  if(!map.has(code))map.set(code,{code,name:r.country?.value||code,region:region||'Other / unclassified',regionId,values:{}});
-  map.get(code).values[y]=v;
- });
- countries=[...map.values()].filter(c=>Object.keys(c.values).length>0);
- if(countries.length<100)throw new Error('Too few country records were returned by the World Bank.');
- years=[...new Set(countries.flatMap(c=>Object.keys(c.values).map(Number)))].sort((a,b)=>a-b);
- const coverage=years.map(y=>({year:y,count:countries.filter(c=>c.values[y]!=null).length}));
- const broad=coverage.filter(x=>x.count>=Math.min(150,countries.length*.7));
- const latest=broad.length?broad[broad.length-1].year:years[years.length-1];
- return {latest,totalRows:rows.length,sourceUpdated:payload[0]?.lastupdated||null};
+ if(!payload||!Array.isArray(payload.countries)||!payload.world||!payload.regions||!Array.isArray(payload.years))throw new Error('The bundled population dataset has an unexpected format.');
+ countries=payload.countries;
+ world=payload.world;
+ regions=payload.regions;
+ years=payload.years.map(Number).sort((a,b)=>a-b);
+ if(countries.length<150||years.length<50||!world[2025])throw new Error('The bundled population dataset is incomplete.');
+ return {latest:payload.latestYear,sourceUpdated:payload.datasetUpdated||null};
 }
 function setStatus(s,color){$('dataStatus').textContent=s;$('dataStatus').style.color=color||'var(--green)';}
 function fillControls(latest){
@@ -141,10 +117,8 @@ function render(){
  const countryAtEnd=d.list.map(c=>({...c,pop:popAt(c,d.to),prior:popAt(c,d.to-1)})).filter(c=>c.pop!=null).sort((a,b)=>b.pop-a.pop);
  const startWorld=worldAt(d.from),endWorld=worldAt(d.to),total=endWorld||countryAtEnd.reduce((s,c)=>s+c.pop,0);
  const increase=startWorld&&endWorld?(endWorld-startWorld):null,growth=startWorld&&endWorld?((endWorld/startWorld)-1)*100:null;
- const regionTotals={};
- countries.filter(c=>!d.region||c.region===d.region).forEach(c=>{const v=popAt(c,d.to);if(v!=null)regionTotals[c.region]=(regionTotals[c.region]||0)+v;});
  const globalRegions={};
- countries.forEach(c=>{const v=popAt(c,d.to);if(v!=null)globalRegions[c.region]=(globalRegions[c.region]||0)+v;});
+ Object.values(regions).forEach(r=>{const v=r.values[d.to];if(v!=null)globalRegions[r.name]=v;});
  const allRegionTotal=Object.values(globalRegions).reduce((a,b)=>a+b,0);
  const regionRank=Object.entries(globalRegions).sort((a,b)=>b[1]-a[1]);
  const largest=regionRank[0];
@@ -180,28 +154,30 @@ function render(){
  }).join('')||'<tr><td colspan="6" class="empty">No matching countries found for these filters.</td></tr>';
 }
 async function load(){
- setStatus('FETCHING WORLD BANK DATA','#b57b32');
+ setStatus('LOADING BUNDLED WORLD BANK DATA','#b57b32');
  try{
-  const payload=await jsonpLoad(),meta=normalize(payload);
+  const response=await fetch(DATA_URL,{cache:'no-cache'});
+  if(!response.ok)throw new Error('Population data file returned HTTP '+response.status+'.');
+  const payload=await response.json();
+  const meta=normalize(payload);
   fillControls(meta.latest);
-  try{localStorage.setItem('population-atlas-cache',JSON.stringify({countries,world,years,latest:meta.latest,sourceUpdated:meta.sourceUpdated}));}catch(_){}
-  setStatus('WORLD BANK DATA LOADED');
+  try{localStorage.setItem('population-atlas-cache',JSON.stringify({countries,world,regions,years,latest:meta.latest,sourceUpdated:meta.sourceUpdated}));}catch(_){}
+  setStatus('WORLD BANK DATA LOADED · '+meta.latest);
   $('errorBox').style.display='none';
   render();
-  const stamp=meta.sourceUpdated?' · source updated '+meta.sourceUpdated:'';
-  $('dataStatus').textContent='WORLD BANK DATA LOADED'+stamp.toUpperCase();
+  $('dataStatus').textContent='WORLD BANK DATA LOADED · THROUGH '+meta.latest;
  }catch(e){
   let cache=null;try{cache=JSON.parse(localStorage.getItem('population-atlas-cache')||'null')}catch(_){}
   if(cache?.countries?.length&&cache?.years?.length){
-   countries=cache.countries;world=cache.world||{};years=cache.years;fillControls(cache.latest||years[years.length-1]);
+   countries=cache.countries;world=cache.world||{};regions=cache.regions||{};years=cache.years;fillControls(cache.latest||years[years.length-1]);
    setStatus('CACHED WORLD BANK DATA','#b57b32');
    $('errorBox').style.display='block';
-   $('errorBox').textContent='The latest refresh failed, so the last successfully loaded World Bank dataset is shown. '+e.message;
+   $('errorBox').textContent='The bundled file could not be refreshed, so the last successfully loaded population dataset is shown. '+e.message;
    render();
   }else{
-   setStatus('DATA CONNECTION FAILED','#b34c3b');
+   setStatus('POPULATION DATA LOAD FAILED','#b34c3b');
    $('errorBox').style.display='block';
-   $('errorBox').textContent='Population data could not be retrieved. '+e.message+' Check your internet connection and reload the page.';
+   $('errorBox').textContent='The bundled population file could not be loaded. '+e.message+' Reload the page after checking the website connection.';
    ['globalPop','periodChange','countryCount','largestRegion'].forEach(id=>$(id).textContent='—');
   }
  }
