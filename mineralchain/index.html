@@ -222,16 +222,23 @@ function renderLine(hostId,series,titleLabel){
  axisTitle(svg,12,120,'Reported quantity ('+currentUnit()+')',-90);
 }
 function renderConcentration(map,from,to){
- const years=yearList(map).filter(y=>y>=from&&y<=to);const series=[];
- years.forEach(y=>{const r=Object.entries(map[String(y)]||{}).map(([code,v])=>({code,value:Number(v)})).filter(x=>Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>b.value-a.value);const total=r.reduce((a,x)=>a+x.value,0);if(total)series.push({year:y,value:r.slice(0,3).reduce((a,x)=>a+x.value,0)/total*100})});
- const line=series.map(x=>x.value);if(!line.length){$('concentrationChart').innerHTML='<div class="empty">Concentration data unavailable for this period.</div>';return}
- const svg=chartBase('concentrationChart','Top-three country share over time');
- const lo=Math.max(0,Math.floor(Math.min(...line)/10)*10-5),hi=Math.min(100,Math.ceil(Math.max(...line)/10)*10+5),span=hi-lo||1,left=52,right=600,top=15,bottom=195;
+ const years=yearList(map).filter(y=>y>=from&&y<=to);
+ const series=years.map(y=>{
+  const rows=Object.entries(map[String(y)]||{}).map(([code,value])=>({code,value:Number(value)})).filter(x=>Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>b.value-a.value);
+  const total=rows.reduce((a,x)=>a+x.value,0);
+  return rows.length>=5&&total?{year:y,value:rows.slice(0,3).reduce((a,x)=>a+x.value,0)/total*100,reporters:rows.length}:null;
+ }).filter(Boolean);
+ if(!series.length){$('concentrationChart').innerHTML='<div class="empty">There are not enough published country records in this comparison period to calculate a meaningful top-three share. At least five countries must report.</div>';return}
+ const svg=chartBase('concentrationChart','Top-three share of reported quantity over time');
+ const values=series.map(x=>x.value);
+ const lo=Math.max(0,Math.floor(Math.min(...values)/10)*10-5),hi=Math.min(100,Math.ceil(Math.max(...values)/10)*10+5),span=hi-lo||1,left=55,right=600,top=16,bottom=195;
  [0,1,2,3,4].forEach(i=>{const y=top+i*(bottom-top)/4;svg.appendChild(svgNode('line',{x1:left,y1:y,x2:right,y2:y,stroke:'#2b3b41'}));axisText(svg,left-8,y+3,(hi-i*span/4).toFixed(0)+'%','end')});
  series.forEach((v,i)=>{if(i===0||i===series.length-1||i%Math.max(1,Math.ceil(series.length/6))===0){const x=left+(series.length===1?0:i/(series.length-1))*(right-left);axisText(svg,x,bottom+22,String(v.year))}});
  const pts=series.map((v,i)=>[left+(series.length===1?0:i/(series.length-1))*(right-left),bottom-(v.value-lo)/span*(bottom-top)]);
  if(pts.length>1)svg.appendChild(svgNode('path',{d:pts.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' '),fill:'none',stroke:'#d58b52','stroke-width':3,'stroke-linecap':'round'}));
- pts.forEach((p,i)=>{if(i===0||i===pts.length-1){const c=svgNode('circle',{cx:p[0],cy:p[1],r:3.5,fill:'#e2bd72'});c.appendChild(svgNode('title',{},series[i].year+': '+series[i].value.toFixed(1)+'%'));svg.appendChild(c)}});
+ pts.forEach((p,i)=>{const c=svgNode('circle',{cx:p[0],cy:p[1],r:3.5,fill:'#e2bd72'});c.appendChild(svgNode('title',{},series[i].year+': '+series[i].value.toFixed(1)+'% of reported quantity across '+series[i].reporters+' countries'));svg.appendChild(c)});
+ axisTitle(svg,325,254,'Year',0);
+ axisTitle(svg,12,115,'Top 3 share of reported quantity (%)',-90);
 }
 function renderFocus(code,from,to,map){
  if(!code){$('focusChart').innerHTML='<div class="empty">Choose a country above or click a row in the leaderboard.</div>';$('focusSummary').textContent='The selected country trend will appear here.';return}
