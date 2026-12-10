@@ -241,13 +241,17 @@ function renderConcentration(map,from,to){
  axisTitle(svg,12,115,'Top 3 share of reported quantity (%)',-90);
 }
 function renderFocus(code,from,to,map){
- if(!code){$('focusChart').innerHTML='<div class="empty">Choose a country above or click a row in the leaderboard.</div>';$('focusSummary').textContent='The selected country trend will appear here.';return}
- const name=countryName(code);const all=rowsForCountry(code),vals=all.filter(x=>x.year>=from&&x.year<=to);
- $('focusTitle').textContent=name+' · country spotlight';$('focusSub').textContent='Reported annual values for the selected measure';
- if(!vals.length){$('focusChart').innerHTML='<div class="empty">No reported values for '+escapeHTML(name)+' in this period.</div>';$('focusSummary').textContent='Try a wider year range.';return}
- renderLine('focusChart',[{name,values:vals}],'Selected country trend');
+ if(!code){$('focusTitle').textContent='Country detail';$('focusChart').innerHTML='<div class="empty">Choose a country above or click a row in the comparison table.</div>';$('focusSummary').textContent='This panel shows annual published values for one selected country.';return}
+ const name=countryName(code),all=rowsForCountry(code),vals=all.filter(x=>x.year>=from&&x.year<=to);
+ $('focusTitle').textContent=name+' · country detail';
+ $('focusSub').textContent='Annual '+$('metricSelect').value.toLowerCase()+' figures · '+MINERALS[$('mineralSelect').value].label;
+ if(!vals.length){
+  $('focusChart').innerHTML='<div class="empty">No published '+$('metricSelect').value.toLowerCase()+' values for '+escapeHTML(name)+' in '+MINERALS[$('mineralSelect').value].label+' during '+from+'–'+to+'. Missing data does not mean zero.</div>';
+  $('focusSummary').textContent='Try another country, mineral, measure or comparison period. The source does not publish a figure for this selection.';return;
+ }
+ renderLine('focusChart',[{name,values:vals}],'Annual reported values for '+name);
  const first=vals[0],last=vals[vals.length-1],change=first.value?((last.value/first.value)-1)*100:NaN;
- $('focusSummary').textContent=first.year+' → '+last.year+': '+full(first.value)+' to '+full(last.value)+' '+currentUnit()+' ('+pct(change)+').';
+ $('focusSummary').textContent='Published value: '+first.year+' = '+full(first.value)+'; '+last.year+' = '+full(last.value)+' '+currentUnit()+'. Change over available observations: '+pct(change)+'.';
 }
 function updateInsights(rows,from,to){
  const top=rows[0],share=getShare(rows),grid=$('insightGrid');let changeText='No comparable starting-year value is available.';
