@@ -73,13 +73,13 @@ select{width:100%;border:1px solid #3b4b50;border-radius:7px;background:#111b20;
   <div class="insight"><b>Concentration indicator</b><p>Top-three share measures reported production concentration, not a formal market-power assessment.</p></div>
   <div class="insight"><b>Units matter</b><p>Compare trends within a mineral. Mine-production units can differ between commodities.</p></div>
 </section>
-<div class="sourcebox"><strong>Data sources and method.</strong> Historical series are served as static JSON from <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">mineral.watch open data</a>, which mirrors and reshapes the British Geological Survey's World Mineral Statistics (1970–2024). Mine production for copper, cobalt and nickel is reported as metal content; lithium uses lithium-mineral gross tonnes; graphite refers to natural graphite. Imports and exports are reported in metric tonnes where specified. Country totals represent reporting entities and should not be interpreted as a complete world balance. The compiled data is licensed CC BY-NC-SA 4.0; underlying statistics remain with their publishers. This student project is non-commercial and attributes both the compiler and original publisher. <a href="https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/" target="_blank" rel="noreferrer">BGS source</a> · <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">Dataset catalogue and licence</a>.</div>
+<div class="sourcebox"><strong>Data sources and method.</strong> Historical data files are bundled with this dashboard and served from the same GitHub Pages project, so the charts do not depend on a live third-party API request. The files are compiled by <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">mineral.watch open data</a> from the British Geological Survey's World Mineral Statistics (1970–2024). Mine production for copper, cobalt and nickel is reported as metal content; lithium uses lithium-mineral gross tonnes; graphite refers to natural graphite. Imports and exports are reported in metric tonnes where specified. Country totals represent reporting entities and should not be interpreted as a complete world balance. The compiled data is licensed CC BY-NC-SA 4.0; underlying statistics remain with their publishers. This student project is non-commercial and attributes both the compiler and original publisher. <a href="https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/" target="_blank" rel="noreferrer">BGS source</a> · <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">Dataset catalogue and licence</a>.</div>
 <footer class="footer"><div>MINERALCHAIN · Version 0.1 · Historical data edition 1970–2024</div><div>Built for research and learning · <a href="https://github.com/99990000/spacescope/tree/main/mineralchain" target="_blank" rel="noreferrer">View project source</a></div></footer>
 </div>
 <script>
 (function(){
 'use strict';
-const BASE='https://mineral.watch/map_data/data/';
+const BASE='./data/';
 const COUNTRIES_URL=BASE+'countries.json';
 const MINERALS={
  copper:{label:'Copper',production:'copper-mine',trade:'copper',unit:'tonnes (copper content)'},
@@ -104,10 +104,10 @@ function parseCountries(raw){
  return out;
 }
 async function getJSON(url,key){
- const cacheKey='mineralchain:'+key;
+ const cacheKey='mineralchain:local-v2:'+key;
  try{
   const r=await fetch(url,{cache:'no-store'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
+  if(!r.ok)throw new Error('HTTP '+r.status+' for '+url);
   const data=await r.json();
   try{localStorage.setItem(cacheKey,JSON.stringify(data))}catch(e){}
   return data;
