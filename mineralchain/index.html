@@ -260,7 +260,7 @@ function updateInsights(rows,from,to){
  let movement='No comparable start and end values are available.';
  if(startTotal&&endTotal){
   const diff=(endTotal/startTotal-1)*100;
-  movement='Reported total moved from '+fmt(startTotal)+' ('+start.length+' reporting countries) to '+fmt(endTotal)+' ('+end.length+' reporting countries), '+pct(diff)+'. Changes in reporting coverage can affect this comparison.';
+  movement='Reported total moved from '+fmt(startTotal)+' '+currentUnit()+' ('+start.length+' reporting countries) to '+fmt(endTotal)+' '+currentUnit()+' ('+end.length+' reporting countries), '+pct(diff)+'. Changes in reporting coverage can affect this comparison.';
  }
  const leader=top?countryName(top.code)+' is the largest reporting country in '+$('yearSelect').value+' with '+full(top.value)+' '+currentUnit()+'.':'No leading country can be identified.';
  const concentration=Number.isFinite(share)?'The three largest reporting countries represent '+share.toFixed(1)+'% of the reported total. This is a share of observed records, not a complete global-market share.':'Not calculated: fewer than five countries have published values for this selection.';
