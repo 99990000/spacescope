@@ -169,7 +169,7 @@ function setSelectedYear(value){
  let y=Number(value);if(!yrs.includes(y))y=yrs[yrs.length-1];$('yearSelect').value=y;
 }
 function fillCountrySelect(){
- const opts=Object.entries(countryNames).sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>'<option value="'+c+'">'+escapeHTML(n)+'</option>').join('');
+ const opts=Object.entries(countryNames).sort((a,b)=>countryName(a[0]).localeCompare(countryName(b[0]))).map(([c,n])=>'<option value="'+c+'">'+escapeHTML(countryName(c))+'</option>').join('');
  const existing=current.country;
  $('countrySelect').innerHTML='<option value="">Select country</option>'+opts;
  if(existing&&countryNames[existing])$('countrySelect').value=existing;
@@ -267,24 +267,49 @@ function updateInsights(rows,from,to){
  grid.innerHTML='<div class="insight"><b>Largest reported contributor</b><p>'+escapeHTML(leader)+'</p></div><div class="insight"><b>Top-three share</b><p>'+escapeHTML(concentration)+'</p></div><div class="insight"><b>Change across comparison period</b><p>'+escapeHTML(movement)+'</p></div>';
 }
 function render(){
- const map=activeData(),ys=yearList(map);if(!ys.length){showNotice('The selected source does not contain records for this measure. Choose another measure or mineral.');return}
- hideNotice();
- const selected=Number($('yearSelect').value);const yr=ys.includes(selected)?selected:ys[ys.length-1];const from=Math.min(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr),to=Math.max(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr);
- const rows=rowsForYear(yr),total=rows.reduce((a,x)=>a+x.value,0),leader=rows[0],share=getShare(rows),metric=$('metricSelect').value,label=metric==='Production'?'Mine production':metric;
- $('kpiTotalLabel').textContent='Reported '+label.toLowerCase();$('kpiTotal').textContent=fmt(total);$('kpiTotalDetail').textContent=currentUnit()+' · '+yr;
- $('kpiLeader').textContent=leader?leader.name:'—';$('kpiLeaderDetail').textContent=leader?full(leader.value)+' '+currentUnit():'No country record';
- $('kpiShare').textContent=Number.isFinite(share)?share.toFixed(1)+'%':'—';$('kpiCount').textContent=String(rows.length);
- $('rankTitle').textContent=label+' by country';$('rankSub').textContent='Top ten reporting countries · '+yr;$('trendTitle').textContent=label+' trends';$('trendSub').textContent='Leading countries · '+from+' to '+to;
- $('tableValueHeading').textContent=label;$('tableSub').textContent='Click a country to inspect its historical trend. Values in '+currentUnit()+'.';
+ const map=activeData(),ys=yearList(map);
+ if(!ys.length){showNotice('This measure has fewer than five reporting countries in the available source data. Choose another mineral or measure.');return}
+ const selected=Number($('yearSelect').value),yr=ys.includes(selected)?selected:ys[ys.length-1];
+ const from=Math.min(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr),to=Math.max(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr);
+ if($('yearSelect').value!==String(yr))$('yearSelect').value=String(yr);
+ const rows=rowsForYear(yr),total=rows.reduce((a,x)=>a+x.value,0),leader=rows[0],share=getShare(rows);
+ const metric=$('metricSelect').value,label=metric==='Production'?'Mine production':metric,mineral=MINERALS[$('mineralSelect').value];
+ $('coverageTitle').textContent=metric==='Production'?'Mine-production history · '+ys[0]+'–'+ys[ys.length-1]:'Trade reporting history · '+ys[0]+'–'+ys[ys.length-1];
+ $('coverageText').textContent=metric==='Production'?'Historical mine-production values for '+mineral.label+'. The country count varies by year; totals sum only countries with published values.':'BGS trade records cover all countries through 2002 and selected European countries from 2003 to 2018. Only years with at least five reporting countries are included. This is not a complete global trade total.';
+ $('kpiTotalLabel').textContent='Reported '+metric.toLowerCase()+' · sum';
+ $('kpiTotal').textContent=fmt(total);
+ $('kpiTotalDetail').textContent=currentUnit()+' · '+yr+' · '+rows.length+' reporting countries; not necessarily a world total';
+ $('kpiLeaderLabel').textContent=metric==='Production'?'Largest reported producer':metric==='Imports'?'Largest reported importer':'Largest reported exporter';
+ $('kpiLeader').textContent=leader?countryName(leader.code):'—';
+ $('kpiLeaderDetail').textContent=leader?full(leader.value)+' '+currentUnit():'No published country values';
+ $('kpiShare').textContent=Number.isFinite(share)?share.toFixed(1)+'%':'Not available';
+ $('kpiShareDetail').textContent=Number.isFinite(share)?'Top 3 countries as a share of the reported total':'Requires at least five reporting countries';
+ $('kpiCount').textContent=String(rows.length);
+ $('rankTitle').textContent=label+' by country';
+ $('rankSub').textContent='Countries ranked by published '+metric.toLowerCase()+' quantity · '+yr+' · '+currentUnit();
+ $('trendTitle').textContent=label+' trend by country';
+ $('trendSub').textContent='Up to five largest reporting countries in '+yr+' · annual values '+from+' to '+to+' · '+currentUnit();
+ $('tableValueHeading').textContent='Reported '+metric.toLowerCase()+' ('+currentUnit()+')';
+ $('tableChangeHeading').textContent='Change from '+from+' to selected year '+yr;
+ $('tableSub').textContent='Ranked by reported '+metric.toLowerCase()+' in '+yr+'. Shares use only countries with a published value in that year.';
  renderBars(rows);
  const topCodes=rows.slice(0,5).map(x=>x.code);
  const trendSeries=topCodes.map(code=>({name:countryName(code),values:yearList(map).filter(y=>y>=from&&y<=to).map(y=>({year:y,value:map[String(y)]&&map[String(y)][code]})).filter(x=>x.value!==undefined&&Number.isFinite(Number(x.value))).map(x=>({year:x.year,value:Number(x.value)}))}));
- renderLine('trendChart',trendSeries,'Leading countries trend');
- $('trendLegend').innerHTML=trendSeries.map((s,i)=>'<span><i class="swatch" style="background:'+colors[i%colors.length]+'"></i>'+escapeHTML(s.name)+'</span>').join('');
- renderConcentration(map,from,to);renderFocus(current.country,from,to,map);
- $('leaderboard').innerHTML=rows.slice(0,15).map((r,i)=>{const before=rowsForYear(from).find(x=>x.code===r.code);const delta=before&&before.value?((r.value/before.value)-1)*100:NaN;const sh=total?r.value/total*100:NaN;return '<tr data-code="'+escapeHTML(r.code)+'" class="'+(current.country===r.code?'selected':'')+'"><td><span class="country-cell"><span class="rank">'+(i+1)+'</span>'+escapeHTML(r.name)+'</span></td><td>'+full(r.value)+'</td><td>'+(Number.isFinite(sh)?sh.toFixed(1)+'%':'—')+'</td><td>'+(Number.isFinite(delta)?pct(delta):'—')+'</td></tr>'}).join('')||'<tr><td colspan="4">No reported records.</td></tr>';
+ renderLine('trendChart',trendSeries,'Annual '+metric.toLowerCase()+' quantities for leading reporting countries');
+ $('trendLegend').innerHTML=trendSeries.map((seriesItem,i)=>'<span><i class="swatch" style="background:'+colors[i%colors.length]+'"></i>'+escapeHTML(seriesItem.name)+'</span>').join('');
+ renderConcentration(map,from,to);
+ renderFocus(current.country,from,to,map);
+ $('leaderboard').innerHTML=rows.slice(0,15).map((r,i)=>{
+  const before=rowsForYear(from).find(x=>x.code===r.code);
+  const delta=before&&before.value?((r.value/before.value)-1)*100:NaN;
+  const sh=total?r.value/total*100:NaN;
+  return '<tr data-code="'+escapeHTML(r.code)+'" class="'+(current.country===r.code?'selected':'')+'"><td><span class="country-cell"><span class="rank">'+(i+1)+'</span>'+escapeHTML(countryName(r.code))+'</span></td><td>'+full(r.value)+'</td><td>'+(Number.isFinite(sh)?sh.toFixed(1)+'%':'—')+'</td><td>'+(Number.isFinite(delta)?pct(delta):'No start-year value')+'</td></tr>';
+ }).join('')||'<tr><td colspan="4">No published country records for this selection.</td></tr>';
  [...$('leaderboard').querySelectorAll('tr[data-code]')].forEach(tr=>tr.addEventListener('click',()=>{current.country=tr.dataset.code;$('countrySelect').value=current.country;render()}));
  updateInsights(rows,from,to);
+ if(metric!=='Production'){
+  showNotice('Trade-data coverage: BGS reports all-country trade statistics through 2002, then selected-country reporting (mainly European countries) from 2003–2018. The dashboard excludes years with fewer than five reporting countries. Missing country records are not zero.');
+ }else{hideNotice()}
 }
 async function refresh(){
  if(loading)return;loading=true;setStatus('Loading selected mineral');
@@ -297,8 +322,8 @@ async function refresh(){
   if(!ys.length)throw new Error('No usable year records were found in the selected data file.');
   initYears(ys);fillCountrySelect();
   const oldFrom=Number($('fromYear').value);const oldTo=Number($('toYear').value);if(oldFrom&&ys.includes(oldFrom))$('fromYear').value=oldFrom;if(oldTo&&ys.includes(oldTo))$('toYear').value=oldTo;
-  $('yearSelect').value=ys[ys.length-1];render();setStatus('Data loaded · '+ys[0]+'–'+ys[ys.length-1]);
- }catch(err){setStatus('Data unavailable');showNotice('Could not load the public dataset. '+err.message+' Check your connection and reload. The dashboard also uses a local browser cache after the first successful load.');console.error(err)}
+  $('yearSelect').value=ys[ys.length-1];render();setStatus('Data loaded · '+ys[0]+'–'+ys[ys.length-1]+' · '+current.metric.toLowerCase()+' · years with 5+ reporters');
+ }catch(err){setStatus('Data unavailable');showNotice('Could not load the bundled data. '+err.message+' Refresh the page and try again.');console.error(err)}
  finally{loading=false}
 }
 async function start(){
