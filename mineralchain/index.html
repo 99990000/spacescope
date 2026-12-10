@@ -82,11 +82,11 @@ select{width:100%;border:1px solid #3b4b50;border-radius:7px;background:#111b20;
 const BASE='./data/';
 const COUNTRIES_URL=BASE+'countries.json';
 const MINERALS={
- copper:{label:'Copper',production:'copper-mine',trade:'copper',unit:'tonnes (copper content)'},
- lithium:{label:'Lithium',production:'lithium-minerals',trade:'lithium',unit:'tonnes (lithium minerals)'},
- nickel:{label:'Nickel',production:'nickel-mine',trade:'nickel',unit:'tonnes (nickel content)'},
- cobalt:{label:'Cobalt',production:'cobalt-mine',trade:'cobalt',unit:'tonnes (cobalt content)'},
- graphite:{label:'Natural graphite',production:'graphite',trade:'graphite',unit:'tonnes (natural graphite)'}
+ copper:{label:'Copper',production:'copper-mine',trade:'copper',productionUnit:'tonnes (metal content)',tradeUnit:'tonnes (metric)'},
+ lithium:{label:'Lithium',production:'lithium-minerals',trade:'lithium',productionUnit:'tonnes (lithium minerals)',tradeUnit:'tonnes (metric)'},
+ nickel:{label:'Nickel',production:'nickel-mine',trade:'nickel',productionUnit:'tonnes (metal content)',tradeUnit:'tonnes (metric)'},
+ cobalt:{label:'Cobalt',production:'cobalt-mine',trade:'cobalt',productionUnit:'tonnes (metal content)',tradeUnit:'tonnes (metric)'},
+ graphite:{label:'Natural graphite',production:'graphite',trade:'graphite',productionUnit:'tonnes (metric)',tradeUnit:'tonnes (metric)'}
 };
 const $=id=>document.getElementById(id);
 let countryNames={},cache={},current={mineral:null,production:null,trade:null,metric:'Production',years:[],country:''},loading=false;
@@ -94,6 +94,10 @@ const colors=['#d58b52','#75c4ad','#81a9c4','#e2bd72','#c58ab4','#a8b67d'];
 const fmt=n=>{if(!Number.isFinite(n))return '—';const a=Math.abs(n);if(a>=1e9)return (n/1e9).toFixed(2)+'B';if(a>=1e6)return (n/1e6).toFixed(2)+'M';if(a>=1e3)return (n/1e3).toFixed(1)+'K';return Math.round(n).toLocaleString('en-US')};
 const full=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US'):'—';
 const pct=n=>Number.isFinite(n)?(n>=0?'+':'')+n.toFixed(1)+'%':'—';
+function currentUnit(){
+ const mineral=MINERALS[$('mineralSelect').value];
+ return $('metricSelect').value==='Production'?mineral.productionUnit:mineral.tradeUnit;
+}
 function setStatus(s){$('statusText').textContent=s}
 function showNotice(s){const n=$('notice');n.textContent=s;n.classList.add('show')}
 function hideNotice(){$('notice').classList.remove('show')}
@@ -224,14 +228,14 @@ function renderFocus(code,from,to,map){
  if(!vals.length){$('focusChart').innerHTML='<div class="empty">No reported values for '+escapeHTML(name)+' in this period.</div>';$('focusSummary').textContent='Try a wider year range.';return}
  renderLine('focusChart',[{name,values:vals}],'Selected country trend');
  const first=vals[0],last=vals[vals.length-1],change=first.value?((last.value/first.value)-1)*100:NaN;
- $('focusSummary').textContent=first.year+' → '+last.year+': '+full(first.value)+' to '+full(last.value)+' '+MINERALS[$('mineralSelect').value].unit+' ('+pct(change)+').';
+ $('focusSummary').textContent=first.year+' → '+last.year+': '+full(first.value)+' to '+full(last.value)+' '+currentUnit()+' ('+pct(change)+').';
 }
 function updateInsights(rows,from,to){
  const top=rows[0],share=getShare(rows),grid=$('insightGrid');let changeText='No comparable starting-year value is available.';
  const start=rowsForYear(from),end=rowsForYear(to),startTotal=start.reduce((a,x)=>a+x.value,0),endTotal=end.reduce((a,x)=>a+x.value,0);
  if(startTotal&&endTotal)changeText='Reported country total changed from '+fmt(startTotal)+' to '+fmt(endTotal)+' ('+pct((endTotal/startTotal-1)*100)+') between '+from+' and '+to+'.';
  const topShare=Number.isFinite(share)?share.toFixed(1)+'%':'—';
- const leading=top?top.name+' leads in '+$('yearSelect').value+' with '+full(top.value)+' '+MINERALS[$('mineralSelect').value].unit+'.':'No leading country can be identified.';
+ const leading=top?top.name+' leads in '+$('yearSelect').value+' with '+full(top.value)+' '+currentUnit()+'.':'No leading country can be identified.';
  const conc=Number.isFinite(share)?'The top three countries account for '+topShare+' of reported values in '+$('yearSelect').value+'.':'Concentration cannot be calculated for this selection.';
  const metric=$('metricSelect').value.toLowerCase();
  grid.innerHTML='<div class="insight"><b>Leading reporter</b><p>'+escapeHTML(leading)+'</p></div><div class="insight"><b>Concentration</b><p>'+escapeHTML(conc)+'</p></div><div class="insight"><b>Period movement</b><p>'+escapeHTML(changeText)+'</p></div>';
@@ -241,11 +245,11 @@ function render(){
  hideNotice();
  const selected=Number($('yearSelect').value);const yr=ys.includes(selected)?selected:ys[ys.length-1];const from=Math.min(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr),to=Math.max(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr);
  const rows=rowsForYear(yr),total=rows.reduce((a,x)=>a+x.value,0),leader=rows[0],share=getShare(rows),metric=$('metricSelect').value,label=metric==='Production'?'Mine production':metric;
- $('kpiTotalLabel').textContent='Reported '+label.toLowerCase();$('kpiTotal').textContent=fmt(total);$('kpiTotalDetail').textContent=MINERALS[$('mineralSelect').value].unit+' · '+yr;
- $('kpiLeader').textContent=leader?leader.name:'—';$('kpiLeaderDetail').textContent=leader?full(leader.value)+' '+MINERALS[$('mineralSelect').value].unit:'No country record';
+ $('kpiTotalLabel').textContent='Reported '+label.toLowerCase();$('kpiTotal').textContent=fmt(total);$('kpiTotalDetail').textContent=currentUnit()+' · '+yr;
+ $('kpiLeader').textContent=leader?leader.name:'—';$('kpiLeaderDetail').textContent=leader?full(leader.value)+' '+currentUnit():'No country record';
  $('kpiShare').textContent=Number.isFinite(share)?share.toFixed(1)+'%':'—';$('kpiCount').textContent=String(rows.length);
  $('rankTitle').textContent=label+' by country';$('rankSub').textContent='Top ten reporting countries · '+yr;$('trendTitle').textContent=label+' trends';$('trendSub').textContent='Leading countries · '+from+' to '+to;
- $('tableValueHeading').textContent=label;$('tableSub').textContent='Click a country to inspect its historical trend. Values in '+MINERALS[$('mineralSelect').value].unit+'.';
+ $('tableValueHeading').textContent=label;$('tableSub').textContent='Click a country to inspect its historical trend. Values in '+currentUnit()+'.';
  renderBars(rows);
  const topCodes=rows.slice(0,5).map(x=>x.code);
  const trendSeries=topCodes.map(code=>({name:countryNames[code]||code,values:yearList(map).filter(y=>y>=from&&y<=to).map(y=>({year:y,value:map[String(y)]&&map[String(y)][code]})).filter(x=>x.value!==undefined&&Number.isFinite(Number(x.value))).map(x=>({year:x.year,value:Number(x.value)}))}));
