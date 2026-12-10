@@ -207,17 +207,19 @@ function renderBars(rows){
 }
 function renderLine(hostId,series,titleLabel){
  const svg=chartBase(hostId,titleLabel);
- const all=series.flatMap(s=>s.values);if(!all.length){$(hostId).innerHTML='<div class="empty">Not enough country-year data for this view.</div>';return}
+ const all=series.flatMap(s=>s.values);if(!all.length){$(hostId).innerHTML='<div class="empty">No published country-year values are available for this selection. Missing data is not zero.</div>';return}
  const min=Math.min(...all.map(x=>x.value)),max=Math.max(...all.map(x=>x.value));
  const years=[...new Set(series.flatMap(s=>s.values.map(v=>v.year)))].sort((a,b)=>a-b);
- const left=55,right=600,top=16,bottom=215;const span=max-min||1;
+ const left=58,right=600,top=18,bottom=215;const span=max-min||Math.max(1,max*.08);
  for(let t=0;t<5;t++){const y=top+t*(bottom-top)/4;svg.appendChild(svgNode('line',{x1:left,y1:y,x2:right,y2:y,stroke:'#2b3b41','stroke-width':1}));axisText(svg,left-8,y+3,fmt(max-t*(max-min)/4),'end')}
  years.forEach((yr,i)=>{if(i===0||i===years.length-1||i%Math.max(1,Math.ceil(years.length/6))===0){const x=left+(years.length===1?0:i/(years.length-1))*(right-left);axisText(svg,x,bottom+22,String(yr))}});
- series.forEach((s,idx)=>{
-  const pts=s.values.map(v=>{const i=years.indexOf(v.year);return [left+(years.length===1?0:i/(years.length-1))*(right-left),bottom-(v.value-min)/span*(bottom-top)]});
+ series.forEach((item,idx)=>{
+  const pts=item.values.map(v=>{const i=years.indexOf(v.year);return [left+(years.length===1?0:i/(years.length-1))*(right-left),bottom-(v.value-min)/span*(bottom-top)]});
   if(pts.length>1){const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');svg.appendChild(svgNode('path',{d,fill:'none',stroke:colors[idx%colors.length],'stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}))}
-  pts.forEach((p,i)=>{if(i===0||i===pts.length-1){const c=svgNode('circle',{cx:p[0],cy:p[1],r:3.3,fill:colors[idx%colors.length]});c.appendChild(svgNode('title',{},s.name+' · '+s.values[i].year+': '+full(s.values[i].value)));svg.appendChild(c)}})
+  pts.forEach((p,i)=>{if(i===0||i===pts.length-1){const c=svgNode('circle',{cx:p[0],cy:p[1],r:3.3,fill:colors[idx%colors.length]});c.appendChild(svgNode('title',{},item.name+' · '+item.values[i].year+': '+full(item.values[i].value)+' '+currentUnit()));svg.appendChild(c)}});
  });
+ axisTitle(svg,329,258,'Year',0);
+ axisTitle(svg,12,120,'Reported quantity ('+currentUnit()+')',-90);
 }
 function renderConcentration(map,from,to){
  const years=yearList(map).filter(y=>y>=from&&y<=to);const series=[];
