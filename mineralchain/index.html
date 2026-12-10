@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="MineralChain — interactive global critical mineral production, trade and supply concentration dashboard.">
+<title>MineralChain — Critical Mineral Intelligence</title>
+<style>
+:root{--bg:#10171b;--panel:#182329;--panel2:#1e2b31;--line:#2d3b41;--ink:#edf1ec;--muted:#99aaa9;--copper:#d58b52;--mint:#75c4ad;--gold:#e2bd72;--red:#d87965;--blue:#81a9c4;--shadow:0 16px 38px rgba(0,0,0,.18)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#26363a 0,transparent 36%),var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select{font:inherit}a{color:var(--mint)}.shell{max-width:1440px;margin:auto;padding:28px 30px 42px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;position:relative;display:grid;place-items:center;background:linear-gradient(140deg,#ba7445,#e0b16f);clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%);color:#182126;font-size:20px;font-weight:900}
+.wordmark{font-size:18px;letter-spacing:.16em;font-weight:800}.wordmark span{color:var(--copper)}.subbrand{color:var(--muted);font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px #75c4ad80}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:end;padding:34px 0 26px}
+.eyebrow{color:var(--copper);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:750}
+h1{font-size:clamp(32px,4vw,54px);line-height:1.04;letter-spacing:-.045em;margin:9px 0 12px;font-weight:760}.hero p{max-width:780px;color:#b1bfbd;font-size:14px;margin:0}
+.hero-note{border-left:2px solid var(--copper);padding:8px 0 8px 14px;color:var(--muted);font-size:12px}.hero-note strong{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+.filters{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:12px;background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:12px;box-shadow:var(--shadow)}
+.filter label{display:block;color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;margin:0 0 7px}
+select{width:100%;border:1px solid #3b4b50;border-radius:7px;background:#111b20;color:var(--ink);padding:10px 11px;outline:none}select:focus{border-color:var(--copper);box-shadow:0 0 0 2px #d58b5225}
+.range-row{display:flex;gap:8px}.range-row select{min-width:0}
+.notice{display:none;margin:15px 0 0;padding:11px 14px;border:1px solid #885e3d;border-radius:8px;background:#38271e;color:#f0c69e;font-size:12px}.notice.show{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:17px 0}.kpi{background:linear-gradient(145deg,#1c2a30,#172228);border:1px solid var(--line);border-radius:10px;padding:16px 17px;min-height:112px;box-shadow:var(--shadow)}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:750}.kpi-value{font-size:clamp(23px,2.5vw,33px);letter-spacing:-.04em;font-weight:760;margin:9px 0 3px}.kpi-detail{color:var(--muted);font-size:11px}
+.grid-main{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:17px 18px;box-shadow:var(--shadow);min-width:0}.panel.wide{grid-column:span 2}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:8px}.panel h2{font-size:14px;letter-spacing:.01em;margin:0;font-weight:720}.panel-sub{color:var(--muted);font-size:11px;margin-top:3px}.tag{color:var(--copper);font-size:9px;letter-spacing:.12em;text-transform:uppercase;border:1px solid #8e603e;border-radius:20px;padding:4px 8px;white-space:nowrap}
+.chart{width:100%;min-height:235px;position:relative}.chart svg{width:100%;height:250px;display:block;overflow:visible}.chart.small svg{height:215px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 0;color:var(--muted);font-size:10px}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:8px;height:8px;border-radius:2px;display:inline-block}
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.insight{background:var(--panel2);border-radius:8px;padding:12px}.insight b{display:block;font-size:11px;margin-bottom:5px;color:var(--gold)}.insight p{margin:0;color:#b4c0bd;font-size:11px}
+.table-wrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}th{text-align:right;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.12em;padding:10px 9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:10px 9px;border-bottom:1px solid #29373d;color:#dce4df}tbody tr{cursor:pointer}tbody tr:hover{background:#223138}tbody tr.selected{background:#293c3d}.country-cell{display:flex;align-items:center;gap:9px}.rank{width:20px;height:20px;border-radius:5px;background:#2a3940;color:#aebbb7;display:grid;place-items:center;font-size:10px}
+.empty{color:var(--muted);display:grid;place-items:center;min-height:210px;text-align:center;font-size:12px;padding:20px}
+.footer{border-top:1px solid var(--line);margin-top:20px;padding-top:15px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}.footer a{color:var(--mint);text-decoration:none}.footer a:hover{text-decoration:underline}
+.sourcebox{margin-top:14px;border:1px solid var(--line);border-radius:9px;padding:12px 14px;color:var(--muted);font-size:10px;line-height:1.6}.sourcebox strong{color:#d6dfda}
+@media(max-width:900px){.shell{padding:20px 16px}.hero{grid-template-columns:1fr}.hero-note{max-width:380px}.filters{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.panel.wide{grid-column:auto}.kpis{grid-template-columns:repeat(2,1fr)}.insight-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.shell{padding:16px 12px}.topline{align-items:flex-start}.status{font-size:9px}.filters{grid-template-columns:1fr 1fr}.filter:first-child{grid-column:span 2}.kpis{gap:8px}.kpi{padding:12px;min-height:100px}.kpi-value{font-size:23px}.panel{padding:14px 12px}.footer{display:block}.footer div+div{margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topline">
+  <div class="brand"><div class="mark">M</div><div><div class="wordmark">MINERAL<span>CHAIN</span></div><div class="subbrand">Global critical mineral intelligence</div></div></div>
+  <div class="status"><i class="dot"></i><span id="statusText">Connecting to open datasets</span></div>
+</header>
+<section class="hero">
+  <div><div class="eyebrow">Supply • Trade • Concentration</div><h1>Follow the minerals<br>powering the future.</h1><p>Explore where critical minerals are produced, how they move through international trade, and how concentrated their supply has become. Compare country-level patterns across five strategic materials.</p></div>
+  <div class="hero-note"><strong>Historical coverage: 1970–2024</strong>Country-level annual statistics compiled from the British Geological Survey's World Mineral Statistics. Figures are reported quantities, not live market data.</div>
+</section>
+<section class="filters" aria-label="Dashboard filters">
+  <div class="filter"><label for="mineralSelect">Critical mineral</label><select id="mineralSelect"><option value="copper">Copper</option><option value="lithium">Lithium</option><option value="nickel">Nickel</option><option value="cobalt">Cobalt</option><option value="graphite">Natural graphite</option></select></div>
+  <div class="filter"><label for="metricSelect">Supply-chain measure</label><select id="metricSelect"><option value="Production">Mine production</option><option value="Imports">Imports</option><option value="Exports">Exports</option></select></div>
+  <div class="filter"><label for="yearSelect">Selected year</label><select id="yearSelect"><option>2024</option></select></div>
+  <div class="filter"><label>Compare period</label><div class="range-row"><select id="fromYear" aria-label="Start year"></select><select id="toYear" aria-label="End year"></select></div></div>
+  <div class="filter"><label for="countrySelect">Country spotlight</label><select id="countrySelect"><option value="">Select country</option></select></div>
+</section>
+<div id="notice" class="notice" role="status"></div>
+<section class="kpis" aria-label="Summary indicators">
+  <div class="kpi"><div class="kpi-label" id="kpiTotalLabel">Recorded production</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-detail" id="kpiTotalDetail">Reported countries summed</div></div>
+  <div class="kpi"><div class="kpi-label">Largest reporting country</div><div class="kpi-value" id="kpiLeader">—</div><div class="kpi-detail" id="kpiLeaderDetail">—</div></div>
+  <div class="kpi"><div class="kpi-label">Top-three share</div><div class="kpi-value" id="kpiShare">—</div><div class="kpi-detail">Of reported country total</div></div>
+  <div class="kpi"><div class="kpi-label">Reporting countries</div><div class="kpi-value" id="kpiCount">—</div><div class="kpi-detail">With a reported value in selected year</div></div>
+</section>
+<main class="grid-main">
+  <section class="panel"><div class="panel-head"><div><h2 id="rankTitle">Country ranking</h2><div class="panel-sub" id="rankSub">Top reporting countries in selected year</div></div><span class="tag">Country ranking</span></div><div id="rankingChart" class="chart"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2 id="trendTitle">Production trend</h2><div class="panel-sub" id="trendSub">Leading countries across selected period</div></div><span class="tag">Time series</span></div><div id="trendChart" class="chart"></div><div id="trendLegend" class="legend"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Supply concentration</h2><div class="panel-sub">Share held by the three largest reporting countries</div></div><span class="tag">Concentration</span></div><div id="concentrationChart" class="chart small"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2 id="focusTitle">Country spotlight</h2><div class="panel-sub" id="focusSub">Choose a country to inspect its period change</div></div><span class="tag">Country detail</span></div><div id="focusChart" class="chart small"></div><div id="focusSummary" class="panel-sub">Select a country from the filter or the ranking table.</div></section>
+  <section class="panel wide"><div class="panel-head"><div><h2>Country leaderboard</h2><div class="panel-sub" id="tableSub">Click a country to load its spotlight chart.</div></div><span class="tag">Selected year</span></div><div class="table-wrap"><table><thead><tr><th>Country</th><th id="tableValueHeading">Production</th><th>Share</th><th>Change vs. start year</th></tr></thead><tbody id="leaderboard"><tr><td colspan="4">Loading source data…</td></tr></tbody></table></div></section>
+</main>
+<section class="insight-grid" id="insightGrid">
+  <div class="insight"><b>Reading the dashboard</b><p>Figures are reported country values. Missing records are not treated as zero.</p></div>
+  <div class="insight"><b>Concentration indicator</b><p>Top-three share measures reported production concentration, not a formal market-power assessment.</p></div>
+  <div class="insight"><b>Units matter</b><p>Compare trends within a mineral. Mine-production units can differ between commodities.</p></div>
+</section>
+<div class="sourcebox"><strong>Data sources and method.</strong> Historical series are served as static JSON from <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">mineral.watch open data</a>, which mirrors and reshapes the British Geological Survey's World Mineral Statistics (1970–2024). Mine production for copper, cobalt and nickel is reported as metal content; lithium uses lithium-mineral gross tonnes; graphite refers to natural graphite. Imports and exports are reported in metric tonnes where specified. Country totals represent reporting entities and should not be interpreted as a complete world balance. The compiled data is licensed CC BY-NC-SA 4.0; underlying statistics remain with their publishers. This student project is non-commercial and attributes both the compiler and original publisher. <a href="https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/" target="_blank" rel="noreferrer">BGS source</a> · <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">Dataset catalogue and licence</a>.</div>
+<footer class="footer"><div>MINERALCHAIN · Version 0.1 · Historical data edition 1970–2024</div><div>Built for research and learning · <a href="https://github.com/99990000/spacescope/tree/main/mineralchain" target="_blank" rel="noreferrer">View project source</a></div></footer>
+</div>
+<script>
+(function(){
+'use strict';
+const BASE='https://mineral.watch/map_data/data/';
+const COUNTRIES_URL=BASE+'../countries.json';
+const MINERALS={
+ copper:{label:'Copper',production:'copper-mine',trade:'copper',unit:'tonnes (copper content)'},
+ lithium:{label:'Lithium',production:'lithium-minerals',trade:'lithium',unit:'tonnes (lithium minerals)'},
+ nickel:{label:'Nickel',production:'nickel-mine',trade:'nickel',unit:'tonnes (nickel content)'},
+ cobalt:{label:'Cobalt',production:'cobalt-mine',trade:'cobalt',unit:'tonnes (cobalt content)'},
+ graphite:{label:'Natural graphite',production:'graphite',trade:'graphite',unit:'tonnes (natural graphite)'}
+};
+const $=id=>document.getElementById(id);
+let countryNames={},cache={},current={mineral:null,production:null,trade:null,metric:'Production',years:[],country:''},loading=false;
+const colors=['#d58b52','#75c4ad','#81a9c4','#e2bd72','#c58ab4','#a8b67d'];
+const fmt=n=>{if(!Number.isFinite(n))return '—';const a=Math.abs(n);if(a>=1e9)return (n/1e9).toFixed(2)+'B';if(a>=1e6)return (n/1e6).toFixed(2)+'M';if(a>=1e3)return (n/1e3).toFixed(1)+'K';return Math.round(n).toLocaleString('en-US')};
+const full=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US'):'—';
+const pct=n=>Number.isFinite(n)?(n>=0?'+':'')+n.toFixed(1)+'%':'—';
+function setStatus(s){$('statusText').textContent=s}
+function showNotice(s){const n=$('notice');n.textContent=s;n.classList.add('show')}
+function hideNotice(){$('notice').classList.remove('show')}
+function parseCountries(raw){
+ let out={};
+ if(Array.isArray(raw)){raw.forEach(x=>{if(x){const c=x.iso3||x.code||x.ISO3||x.alpha3;if(c)out[c]=x.name||x.country||x.label||c}})}
+ else if(raw&&typeof raw==='object'){Object.entries(raw).forEach(([k,v])=>{out[k]=typeof v==='string'?v:(v.name||v.country||v.label||k)})}
+ return out;
+}
+async function getJSON(url,key){
+ const cacheKey='mineralchain:'+key;
+ try{
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=await r.json();
+  try{localStorage.setItem(cacheKey,JSON.stringify(data))}catch(e){}
+  return data;
+ }catch(err){
+  const saved=localStorage.getItem(cacheKey);
+  if(saved){return JSON.parse(saved)}
+  throw err;
+ }
+}
+async function loadMineral(id){
+ if(cache[id])return cache[id];
+ const m=MINERALS[id];
+ const tasks=[getJSON(BASE+m.production+'.json','production:'+id),getJSON(BASE+m.trade+'.json','trade:'+id)];
+ const [production,trade]=await Promise.all(tasks);
+ cache[id]={production,trade};
+ return cache[id];
+}
+function activeData(){
+ if(current.metric==='Production')return current.production&&current.production.Production?current.production.Production:{};
+ return current.trade&&current.trade[current.metric]?current.trade[current.metric]:{};
+}
+function yearList(map){
+ const ys=Object.keys(map||{}).map(Number).filter(Number.isFinite).sort((a,b)=>a-b);
+ return ys;
+}
+function rowsForYear(y){
+ const obj=activeData()[String(y)]||{};
+ return Object.entries(obj).map(([code,value])=>({code,name:countryNames[code]||code,value:Number(value)}))
+  .filter(x=>Number.isFinite(x.value)&&x.value>=0&&!/^(WLD|WRL|WORLD)$/i.test(x.code))
+  .sort((a,b)=>b.value-a.value);
+}
+function rowsForCountry(code){
+ const map=activeData(),out=[];
+ Object.keys(map).sort((a,b)=>Number(a)-Number(b)).forEach(y=>{
+  const v=map[y]&&map[y][code];
+  if(v!==undefined&&Number.isFinite(Number(v)))out.push({year:Number(y),value:Number(v)});
+ });
+ return out;
+}
+function getShare(rows){const total=rows.reduce((a,x)=>a+x.value,0);return total?rows.slice(0,3).reduce((a,x)=>a+x.value,0)/total*100:NaN}
+function initYears(ys){
+ const min=ys[0],max=ys[ys.length-1];
+ const yearOpts=ys.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+ $('yearSelect').innerHTML=yearOpts;$('fromYear').innerHTML=yearOpts;$('toYear').innerHTML=yearOpts;
+ $('yearSelect').value=max;$('fromYear').value=Math.max(min,max-9);$('toYear').value=max;
+}
+function setSelectedYear(value){
+ const yrs=yearList(activeData());if(!yrs.length)return;
+ let y=Number(value);if(!yrs.includes(y))y=yrs[yrs.length-1];$('yearSelect').value=y;
+}
+function fillCountrySelect(){
+ const opts=Object.entries(countryNames).sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>'<option value="'+c+'">'+escapeHTML(n)+'</option>').join('');
+ const existing=current.country;
+ $('countrySelect').innerHTML='<option value="">Select country</option>'+opts;
+ if(existing&&countryNames[existing])$('countrySelect').value=existing;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function svgNode(tag,attrs,text){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));
+ if(text!==undefined)e.textContent=text;return e;
+}
+function chartBase(hostId,label){
+ const host=$(hostId);host.innerHTML='';
+ const svg=svgNode('svg',{viewBox:'0 0 620 260',role:'img','aria-label':label,preserveAspectRatio:'xMidYMid meet'});
+ host.appendChild(svg);return svg;
+}
+function axisText(svg,x,y,text,anchor='middle'){
+ svg.appendChild(svgNode('text',{x,y,fill:'#9aaba8','font-size':'10','text-anchor':anchor},text));
+}
+function renderBars(rows){
+ const svg=chartBase('rankingChart','Horizontal bar chart of country rankings');
+ if(!rows.length){$('rankingChart').innerHTML='<div class="empty">No reported values for the selected year and measure.</div>';return}
+ const data=rows.slice(0,10),max=Math.max(...data.map(x=>x.value))||1;
+ const left=142,top=12,rowH=22,barW=390;
+ data.forEach((d,i)=>{
+  const y=top+i*rowH;axisText(svg,left-10,y+13,d.name.length>20?d.name.slice(0,18)+'…':d.name,'end');
+  svg.appendChild(svgNode('rect',{x:left,y:y+3,width:barW,height:12,rx:4,fill:'#25343a'}));
+  svg.appendChild(svgNode('rect',{x:left,y:y+3,width:Math.max(1,d.value/max*barW),height:12,rx:4,fill:colors[i%colors.length]}));
+  axisText(svg,Math.min(607,left+Math.max(1,d.value/max*barW)+7),y+13,fmt(d.value),'start');
+  const title=svgNode('title',{},d.name+': '+full(d.value));svg.lastChild.appendChild(title);
+ });
+}
+function renderLine(hostId,series,titleLabel){
+ const svg=chartBase(hostId,titleLabel);
+ const all=series.flatMap(s=>s.values);if(!all.length){$(hostId).innerHTML='<div class="empty">Not enough country-year data for this view.</div>';return}
+ const min=Math.min(...all.map(x=>x.value)),max=Math.max(...all.map(x=>x.value));
+ const years=[...new Set(series.flatMap(s=>s.values.map(v=>v.year)))].sort((a,b)=>a-b);
+ const left=55,right=600,top=16,bottom=215;const span=max-min||1;
+ for(let t=0;t<5;t++){const y=top+t*(bottom-top)/4;svg.appendChild(svgNode('line',{x1:left,y1:y,x2:right,y2:y,stroke:'#2b3b41','stroke-width':1}));axisText(svg,left-8,y+3,fmt(max-t*(max-min)/4),'end')}
+ years.forEach((yr,i)=>{if(i===0||i===years.length-1||i%Math.max(1,Math.ceil(years.length/6))===0){const x=left+(years.length===1?0:i/(years.length-1))*(right-left);axisText(svg,x,bottom+22,String(yr))}});
+ series.forEach((s,idx)=>{
+  const pts=s.values.map(v=>{const i=years.indexOf(v.year);return [left+(years.length===1?0:i/(years.length-1))*(right-left),bottom-(v.value-min)/span*(bottom-top)]});
+  if(pts.length>1){const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');svg.appendChild(svgNode('path',{d,fill:'none',stroke:colors[idx%colors.length],'stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}))}
+  pts.forEach((p,i)=>{if(i===0||i===pts.length-1){const c=svgNode('circle',{cx:p[0],cy:p[1],r:3.3,fill:colors[idx%colors.length]});c.appendChild(svgNode('title',{},s.name+' · '+s.values[i].year+': '+full(s.values[i].value)));svg.appendChild(c)}})
+ });
+}
+function renderConcentration(map,from,to){
+ const years=yearList(map).filter(y=>y>=from&&y<=to);const series=[];
+ years.forEach(y=>{const r=Object.entries(map[String(y)]||{}).map(([code,v])=>({code,value:Number(v)})).filter(x=>Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>b.value-a.value);const total=r.reduce((a,x)=>a+x.value,0);if(total)series.push({year:y,value:r.slice(0,3).reduce((a,x)=>a+x.value,0)/total*100})});
+ const line=series.map(x=>x.value);if(!line.length){$('concentrationChart').innerHTML='<div class="empty">Concentration data unavailable for this period.</div>';return}
+ const svg=chartBase('concentrationChart','Top-three country share over time');
+ const lo=Math.max(0,Math.floor(Math.min(...line)/10)*10-5),hi=Math.min(100,Math.ceil(Math.max(...line)/10)*10+5),span=hi-lo||1,left=52,right=600,top=15,bottom=195;
+ [0,1,2,3,4].forEach(i=>{const y=top+i*(bottom-top)/4;svg.appendChild(svgNode('line',{x1:left,y1:y,x2:right,y2:y,stroke:'#2b3b41'}));axisText(svg,left-8,y+3,(hi-i*span/4).toFixed(0)+'%','end')});
+ series.forEach((v,i)=>{if(i===0||i===series.length-1||i%Math.max(1,Math.ceil(series.length/6))===0){const x=left+(series.length===1?0:i/(series.length-1))*(right-left);axisText(svg,x,bottom+22,String(v.year))}});
+ const pts=series.map((v,i)=>[left+(series.length===1?0:i/(series.length-1))*(right-left),bottom-(v.value-lo)/span*(bottom-top)]);
+ if(pts.length>1)svg.appendChild(svgNode('path',{d:pts.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' '),fill:'none',stroke:'#d58b52','stroke-width':3,'stroke-linecap':'round'}));
+ pts.forEach((p,i)=>{if(i===0||i===pts.length-1){const c=svgNode('circle',{cx:p[0],cy:p[1],r:3.5,fill:'#e2bd72'});c.appendChild(svgNode('title',{},series[i].year+': '+series[i].value.toFixed(1)+'%'));svg.appendChild(c)}});
+}
+function renderFocus(code,from,to,map){
+ if(!code){$('focusChart').innerHTML='<div class="empty">Choose a country above or click a row in the leaderboard.</div>';$('focusSummary').textContent='The selected country trend will appear here.';return}
+ const name=countryNames[code]||code;const all=rowsForCountry(code),vals=all.filter(x=>x.year>=from&&x.year<=to);
+ $('focusTitle').textContent=name+' · country spotlight';$('focusSub').textContent='Reported annual values for the selected measure';
+ if(!vals.length){$('focusChart').innerHTML='<div class="empty">No reported values for '+escapeHTML(name)+' in this period.</div>';$('focusSummary').textContent='Try a wider year range.';return}
+ renderLine('focusChart',[{name,values:vals}],'Selected country trend');
+ const first=vals[0],last=vals[vals.length-1],change=first.value?((last.value/first.value)-1)*100:NaN;
+ $('focusSummary').textContent=first.year+' → '+last.year+': '+full(first.value)+' to '+full(last.value)+' '+MINERALS[$('mineralSelect').value].unit+' ('+pct(change)+').';
+}
+function updateInsights(rows,from,to){
+ const top=rows[0],share=getShare(rows),grid=$('insightGrid');let changeText='No comparable starting-year value is available.';
+ const start=rowsForYear(from),end=rowsForYear(to),startTotal=start.reduce((a,x)=>a+x.value,0),endTotal=end.reduce((a,x)=>a+x.value,0);
+ if(startTotal&&endTotal)changeText='Reported country total changed from '+fmt(startTotal)+' to '+fmt(endTotal)+' ('+pct((endTotal/startTotal-1)*100)+') between '+from+' and '+to+'.';
+ const topShare=Number.isFinite(share)?share.toFixed(1)+'%':'—';
+ const leading=top?top.name+' leads in '+$('yearSelect').value+' with '+full(top.value)+' '+MINERALS[$('mineralSelect').value].unit+'.':'No leading country can be identified.';
+ const conc=Number.isFinite(share)?'The top three countries account for '+topShare+' of reported values in '+$('yearSelect').value+'.':'Concentration cannot be calculated for this selection.';
+ const metric=$('metricSelect').value.toLowerCase();
+ grid.innerHTML='<div class="insight"><b>Leading reporter</b><p>'+escapeHTML(leading)+'</p></div><div class="insight"><b>Concentration</b><p>'+escapeHTML(conc)+'</p></div><div class="insight"><b>Period movement</b><p>'+escapeHTML(changeText)+'</p></div>';
+}
+function render(){
+ const map=activeData(),ys=yearList(map);if(!ys.length){showNotice('The selected source does not contain records for this measure. Choose another measure or mineral.');return}
+ hideNotice();
+ const selected=Number($('yearSelect').value);const yr=ys.includes(selected)?selected:ys[ys.length-1];const from=Math.min(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr),to=Math.max(Number($('fromYear').value)||ys[0],Number($('toYear').value)||yr);
+ const rows=rowsForYear(yr),total=rows.reduce((a,x)=>a+x.value,0),leader=rows[0],share=getShare(rows),metric=$('metricSelect').value,label=metric==='Production'?'Mine production':metric;
+ $('kpiTotalLabel').textContent='Reported '+label.toLowerCase();$('kpiTotal').textContent=fmt(total);$('kpiTotalDetail').textContent=MINERALS[$('mineralSelect').value].unit+' · '+yr;
+ $('kpiLeader').textContent=leader?leader.name:'—';$('kpiLeaderDetail').textContent=leader?full(leader.value)+' '+MINERALS[$('mineralSelect').value].unit:'No country record';
+ $('kpiShare').textContent=Number.isFinite(share)?share.toFixed(1)+'%':'—';$('kpiCount').textContent=String(rows.length);
+ $('rankTitle').textContent=label+' by country';$('rankSub').textContent='Top ten reporting countries · '+yr;$('trendTitle').textContent=label+' trends';$('trendSub').textContent='Leading countries · '+from+' to '+to;
+ $('tableValueHeading').textContent=label;$('tableSub').textContent='Click a country to inspect its historical trend. Values in '+MINERALS[$('mineralSelect').value].unit+'.';
+ renderBars(rows);
+ const topCodes=rows.slice(0,5).map(x=>x.code);
+ const trendSeries=topCodes.map(code=>({name:countryNames[code]||code,values:yearList(map).filter(y=>y>=from&&y<=to).map(y=>({year:y,value:map[String(y)]&&map[String(y)][code]})).filter(x=>x.value!==undefined&&Number.isFinite(Number(x.value))).map(x=>({year:x.year,value:Number(x.value)}))}));
+ renderLine('trendChart',trendSeries,'Leading countries trend');
+ $('trendLegend').innerHTML=trendSeries.map((s,i)=>'<span><i class="swatch" style="background:'+colors[i%colors.length]+'"></i>'+escapeHTML(s.name)+'</span>').join('');
+ renderConcentration(map,from,to);renderFocus(current.country,from,to,map);
+ $('leaderboard').innerHTML=rows.slice(0,15).map((r,i)=>{const before=rowsForYear(from).find(x=>x.code===r.code);const delta=before&&before.value?((r.value/before.value)-1)*100:NaN;const sh=total?r.value/total*100:NaN;return '<tr data-code="'+escapeHTML(r.code)+'" class="'+(current.country===r.code?'selected':'')+'"><td><span class="country-cell"><span class="rank">'+(i+1)+'</span>'+escapeHTML(r.name)+'</span></td><td>'+full(r.value)+'</td><td>'+(Number.isFinite(sh)?sh.toFixed(1)+'%':'—')+'</td><td>'+(Number.isFinite(delta)?pct(delta):'—')+'</td></tr>'}).join('')||'<tr><td colspan="4">No reported records.</td></tr>';
+ [...$('leaderboard').querySelectorAll('tr[data-code]')].forEach(tr=>tr.addEventListener('click',()=>{current.country=tr.dataset.code;$('countrySelect').value=current.country;render()}));
+ updateInsights(rows,from,to);
+}
+async function refresh(){
+ if(loading)return;loading=true;setStatus('Loading selected mineral');
+ const id=$('mineralSelect').value;
+ try{
+  current.metric=$('metricSelect').value;const loaded=await loadMineral(id);
+  current.mineral=id;current.production=loaded.production;current.trade=loaded.trade;
+  const map=activeData();let ys=yearList(map);
+  if(!ys.length&&current.metric!=='Production'){$('metricSelect').value='Production';current.metric='Production';ys=yearList(activeData())}
+  if(!ys.length)throw new Error('No usable year records were found in the selected data file.');
+  initYears(ys);fillCountrySelect();
+  const oldFrom=Number($('fromYear').value);const oldTo=Number($('toYear').value);if(oldFrom&&ys.includes(oldFrom))$('fromYear').value=oldFrom;if(oldTo&&ys.includes(oldTo))$('toYear').value=oldTo;
+  $('yearSelect').value=ys[ys.length-1];render();setStatus('Data loaded · '+ys[0]+'–'+ys[ys.length-1]);
+ }catch(err){setStatus('Data unavailable');showNotice('Could not load the public dataset. '+err.message+' Check your connection and reload. The dashboard also uses a local browser cache after the first successful load.');console.error(err)}
+ finally{loading=false}
+}
+async function start(){
+ setStatus('Loading country reference');
+ try{countryNames=parseCountries(await getJSON(COUNTRIES_URL,'countries'));}catch(e){countryNames={};console.warn('Country reference unavailable',e)}
+ await refresh();
+}
+$('mineralSelect').addEventListener('change',()=>{current.country='';refresh()});
+$('metricSelect').addEventListener('change',()=>{current.country='';refresh()});
+$('yearSelect').addEventListener('change',render);
+$('fromYear').addEventListener('change',render);$('toYear').addEventListener('change',render);
+$('countrySelect').addEventListener('change',()=>{current.country=$('countrySelect').value;render()});
+start();
+})();
+</script>
+</body>
+</html>
