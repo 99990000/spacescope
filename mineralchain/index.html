@@ -91,6 +91,8 @@ const MINERALS={
 const $=id=>document.getElementById(id);
 let countryNames={},cache={},current={mineral:null,production:null,trade:null,metric:'Production',years:[],country:''},loading=false;
 const colors=['#d58b52','#75c4ad','#81a9c4','#e2bd72','#c58ab4','#a8b67d'];
+const COUNTRY_NAME_OVERRIDES={USA:'United States',COD:'Democratic Republic of the Congo',COG:'Republic of the Congo',GBR:'United Kingdom',KOR:'South Korea',PRK:'North Korea',TWN:'Taiwan',IRN:'Iran',RUS:'Russia',VNM:'Vietnam',BOL:'Bolivia',TZA:'Tanzania',VEN:'Venezuela',SYR:'Syria',LAO:'Laos',MMR:'Myanmar',CIV:'Côte d’Ivoire',CZE:'Czechia',TUR:'Türkiye'};
+function countryName(code){return COUNTRY_NAME_OVERRIDES[code]||countryNames[code]||code}
 const fmt=n=>{if(!Number.isFinite(n))return '—';const a=Math.abs(n);if(a>=1e9)return (n/1e9).toFixed(2)+'B';if(a>=1e6)return (n/1e6).toFixed(2)+'M';if(a>=1e3)return (n/1e3).toFixed(1)+'K';return Math.round(n).toLocaleString('en-US')};
 const full=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US'):'—';
 const pct=n=>Number.isFinite(n)?(n>=0?'+':'')+n.toFixed(1)+'%':'—';
@@ -135,11 +137,15 @@ function activeData(){
 }
 function yearList(map){
  const ys=Object.keys(map||{}).map(Number).filter(Number.isFinite).sort((a,b)=>a-b);
- return ys;
+ return ys.filter(y=>{
+  const yearData=map[String(y)]||{};
+  const reporters=Object.values(yearData).filter(v=>Number.isFinite(Number(v))&&Number(v)>=0).length;
+  return reporters>=5;
+ });
 }
 function rowsForYear(y){
  const obj=activeData()[String(y)]||{};
- return Object.entries(obj).map(([code,value])=>({code,name:countryNames[code]||code,value:Number(value)}))
+ return Object.entries(obj).map(([code,value])=>({code,name:countryName(code),value:Number(value)}))
   .filter(x=>Number.isFinite(x.value)&&x.value>=0&&!/^(WLD|WRL|WORLD)$/i.test(x.code))
   .sort((a,b)=>b.value-a.value);
 }
@@ -223,7 +229,7 @@ function renderConcentration(map,from,to){
 }
 function renderFocus(code,from,to,map){
  if(!code){$('focusChart').innerHTML='<div class="empty">Choose a country above or click a row in the leaderboard.</div>';$('focusSummary').textContent='The selected country trend will appear here.';return}
- const name=countryNames[code]||code;const all=rowsForCountry(code),vals=all.filter(x=>x.year>=from&&x.year<=to);
+ const name=countryName(code);const all=rowsForCountry(code),vals=all.filter(x=>x.year>=from&&x.year<=to);
  $('focusTitle').textContent=name+' · country spotlight';$('focusSub').textContent='Reported annual values for the selected measure';
  if(!vals.length){$('focusChart').innerHTML='<div class="empty">No reported values for '+escapeHTML(name)+' in this period.</div>';$('focusSummary').textContent='Try a wider year range.';return}
  renderLine('focusChart',[{name,values:vals}],'Selected country trend');
@@ -252,7 +258,7 @@ function render(){
  $('tableValueHeading').textContent=label;$('tableSub').textContent='Click a country to inspect its historical trend. Values in '+currentUnit()+'.';
  renderBars(rows);
  const topCodes=rows.slice(0,5).map(x=>x.code);
- const trendSeries=topCodes.map(code=>({name:countryNames[code]||code,values:yearList(map).filter(y=>y>=from&&y<=to).map(y=>({year:y,value:map[String(y)]&&map[String(y)][code]})).filter(x=>x.value!==undefined&&Number.isFinite(Number(x.value))).map(x=>({year:x.year,value:Number(x.value)}))}));
+ const trendSeries=topCodes.map(code=>({name:countryName(code),values:yearList(map).filter(y=>y>=from&&y<=to).map(y=>({year:y,value:map[String(y)]&&map[String(y)][code]})).filter(x=>x.value!==undefined&&Number.isFinite(Number(x.value))).map(x=>({year:x.year,value:Number(x.value)}))}));
  renderLine('trendChart',trendSeries,'Leading countries trend');
  $('trendLegend').innerHTML=trendSeries.map((s,i)=>'<span><i class="swatch" style="background:'+colors[i%colors.length]+'"></i>'+escapeHTML(s.name)+'</span>').join('');
  renderConcentration(map,from,to);renderFocus(current.country,from,to,map);
