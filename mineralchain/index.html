@@ -276,7 +276,7 @@ function render(){
  const metric=$('metricSelect').value,label=metric==='Production'?'Mine production':metric,mineral=MINERALS[$('mineralSelect').value];
  $('coverageTitle').textContent=metric==='Production'?'Mine-production history · '+ys[0]+'–'+ys[ys.length-1]:'Trade reporting history · '+ys[0]+'–'+ys[ys.length-1];
  $('coverageText').textContent=metric==='Production'?'Historical mine-production values for '+mineral.label+'. The country count varies by year; totals sum only countries with published values.':'BGS trade records cover all countries through 2002 and selected European countries from 2003 to 2018. Only years with at least five reporting countries are included. This is not a complete global trade total.';
- $('kpiTotalLabel').textContent='Reported '+metric.toLowerCase()+' · sum';
+ $('kpiTotalLabel').textContent='Reported '+label.toLowerCase()+' · sum';
  $('kpiTotal').textContent=fmt(total);
  $('kpiTotalDetail').textContent=currentUnit()+' · '+yr+' · '+rows.length+' reporting countries; not necessarily a world total';
  $('kpiLeaderLabel').textContent=metric==='Production'?'Largest reported producer':metric==='Imports'?'Largest reported importer':'Largest reported exporter';
@@ -308,7 +308,7 @@ function render(){
  [...$('leaderboard').querySelectorAll('tr[data-code]')].forEach(tr=>tr.addEventListener('click',()=>{current.country=tr.dataset.code;$('countrySelect').value=current.country;render()}));
  updateInsights(rows,from,to);
  if(metric!=='Production'){
-  showNotice('Trade-data coverage: BGS reports all-country trade statistics through 2002, then selected-country reporting (mainly European countries) from 2003–2018. The dashboard excludes years with fewer than five reporting countries. Missing country records are not zero.');
+  showNotice('Trade-data coverage: BGS reports all-country trade statistics through 2002, then selected European-country reporting from 2003–2018. The dashboard excludes years with fewer than five reporting countries. Missing country records are not zero.');
  }else{hideNotice()}
 }
 async function refresh(){
