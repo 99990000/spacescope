@@ -71,7 +71,7 @@
 const API='https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=jsonP&prefix=PopulationAtlasCallback&per_page=20000&date=1960:2026';
 const $=id=>document.getElementById(id);
 const COLORS=['#365f4d','#d56d52','#d6a84f','#6f90a2','#8d789a','#9aa66c','#c08b6c'];
-let countries=[],world={},years=[],charts={},currentData=null,callbackTimer=null,scriptNode=null;
+let countries=[],world={},years=[],charts={},currentData=null,callbackTimer=null,scriptNode=null,defaultEndYear=null;
 const fmt=(n)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
 const short=(n)=>{n=Number(n||0);if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(0)+'K';return fmt(n)};
 const pct=(n)=>Number.isFinite(n)?(n>=0?'+':'')+n.toFixed(1)+'%':'—';
@@ -116,6 +116,7 @@ function normalize(payload){
 }
 function setStatus(s,color){$('dataStatus').textContent=s;$('dataStatus').style.color=color||'var(--green)';}
 function fillControls(latest){
+ defaultEndYear=latest;
  const allYears=years;
  $('fromYear').innerHTML=allYears.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
  $('toYear').innerHTML=allYears.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
@@ -183,17 +184,26 @@ async function load(){
  try{
   const payload=await jsonpLoad(),meta=normalize(payload);
   fillControls(meta.latest);
+  try{localStorage.setItem('population-atlas-cache',JSON.stringify({countries,world,years,latest:meta.latest,sourceUpdated:meta.sourceUpdated}));}catch(_){}
   setStatus('WORLD BANK DATA LOADED');
   $('errorBox').style.display='none';
-  $('updatedAt')?.remove();
   render();
   const stamp=meta.sourceUpdated?' · source updated '+meta.sourceUpdated:'';
   $('dataStatus').textContent='WORLD BANK DATA LOADED'+stamp.toUpperCase();
  }catch(e){
-  setStatus('DATA CONNECTION FAILED','#b34c3b');
-  $('errorBox').style.display='block';
-  $('errorBox').textContent='Population data could not be retrieved. '+e.message+' Check your internet connection and select Refresh in your browser.';
-  ['globalPop','periodChange','countryCount','largestRegion'].forEach(id=>$(id).textContent='—');
+  let cache=null;try{cache=JSON.parse(localStorage.getItem('population-atlas-cache')||'null')}catch(_){}
+  if(cache?.countries?.length&&cache?.years?.length){
+   countries=cache.countries;world=cache.world||{};years=cache.years;fillControls(cache.latest||years[years.length-1]);
+   setStatus('CACHED WORLD BANK DATA','#b57b32');
+   $('errorBox').style.display='block';
+   $('errorBox').textContent='The latest refresh failed, so the last successfully loaded World Bank dataset is shown. '+e.message;
+   render();
+  }else{
+   setStatus('DATA CONNECTION FAILED','#b34c3b');
+   $('errorBox').style.display='block';
+   $('errorBox').textContent='Population data could not be retrieved. '+e.message+' Check your internet connection and reload the page.';
+   ['globalPop','periodChange','countryCount','largestRegion'].forEach(id=>$(id).textContent='—');
+  }
  }
 }
 ['fromYear','toYear','regionFilter'].forEach(id=>$(id).addEventListener('change',render));
@@ -201,7 +211,7 @@ $('countrySearch').addEventListener('input',render);
 $('reset').addEventListener('click',()=>{
  if(!years.length)return;
  $('fromYear').value=years[0];const last=Number($('toYear').options[$('toYear').selectedIndex]?.value||years[years.length-1]);
- $('toYear').value=String(last);$('regionFilter').value='';$('countrySearch').value='';render();
+ $('toYear').value=String(defaultEndYear||years[years.length-1]);$('regionFilter').value='';$('countrySearch').value='';render();
 });
 load();
 </script>
