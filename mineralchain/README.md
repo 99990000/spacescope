@@ -12,9 +12,10 @@ https://99990000.github.io/spacescope/mineralchain/
 
 - Historical coverage: **1970–2024** (the available years vary by commodity and statistic).
 - Primary historical source: British Geological Survey (BGS), *World Mineral Statistics*.
-- Browser-readable, static JSON series are mirrored and reshaped by [mineral.watch open data](https://mineral.watch/data/).
-- The data catalogue reports 110 commodity series, 190 countries/territories, and 1970–2024 coverage.
-- The app fetches only the selected mineral's production and trade series, and caches successful responses in the browser for subsequent use.
+- The selected JSON files are bundled under `mineralchain/data/` and served from the same GitHub Pages origin as the dashboard.
+- Source series are mirrored and reshaped by [mineral.watch open data](https://mineral.watch/data/) from BGS World Mineral Statistics.
+- The source catalogue reports 110 commodity series, 190 countries/territories, and 1970–2024 coverage.
+- The dashboard loads local JSON files; it does not need a live third-party API request when a visitor opens the page.
 
 ## Measures and caveats
 
@@ -55,8 +56,19 @@ No build tools or backend are required. Open `index.html` through GitHub Pages o
 mineralchain/
   index.html
   README.md
+  data/
+    countries.json
+    copper-mine.json
+    copper.json
+    lithium-minerals.json
+    lithium.json
+    nickel-mine.json
+    nickel.json
+    cobalt-mine.json
+    cobalt.json
+    graphite.json
 ```
 
 ## Project status
 
-Version 0.1 — initial working dashboard foundation. The visualisation and filtering layer is implemented; the source data is loaded on first visit from the credited public JSON catalogue. Before adding further indicators, validate their units, scope, and publication year against the original source documentation.
+Version 0.1.1 — bundled data edition. The visualisation and filtering layer uses the selected historical JSON files stored in the repository. The bundle is validated for JSON format and expected production/import/export sections. Before adding further indicators, validate their units, scope, and publication year against the original source documentation.
