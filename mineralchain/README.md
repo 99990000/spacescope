@@ -10,7 +10,7 @@ https://99990000.github.io/spacescope/mineralchain/
 
 ## Current data edition
 
-- Historical coverage: **1970–2024** (the available years vary by commodity and statistic).
+- Mine-production coverage: **1970/1974–2024**, depending on the mineral. Trade-series source coverage is narrower.
 - Primary historical source: British Geological Survey (BGS), *World Mineral Statistics*.
 - The selected JSON files are bundled under `mineralchain/data/` and served from the same GitHub Pages origin as the dashboard.
 - Source series are mirrored and reshaped by [mineral.watch open data](https://mineral.watch/data/) from BGS World Mineral Statistics.
@@ -32,9 +32,12 @@ https://99990000.github.io/spacescope/mineralchain/
 - Graphite refers to natural graphite.
 - Imports and exports are shown as reported country totals. They are not bilateral trade routes.
 - The dashboard sums the available reporting-country values for its KPIs. It does not imply that all countries reported in every year or that those sums are a complete world balance.
-- Missing country-year values are treated as missing, not as zero.
+- BGS states that trade statistics are available for all countries up to 2002 and for selected European countries from 2003 to 2018. See the [official BGS data coverage notes](https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/world-mineral-statistics-data-download/).
+- The dashboard only includes years with at least five reporting countries in its year selectors and trend/concentration calculations. This excludes the single-country trade entries present after 2018 in the downloaded JSON and avoids presenting one reporter as the global market.
+- Missing country-year values are treated as missing, not as zero. For example, an empty country spotlight means the source does not publish a value for that country, mineral, measure, and period.
 - Do not compare absolute tonnage between commodities without checking the unit and material basis.
-- The top-three share is a descriptive concentration indicator calculated from the reporting-country values. It is not a formal competition-law or geopolitical risk score.
+- The top-three share is a descriptive share of the countries with published values (not a complete-market concentration estimate). It is only calculated when at least five countries report for the selected year. It is not a formal competition-law or geopolitical risk score.
+- Reported totals and percentage changes must be read alongside the reporting-country count. Changes in the number of reporting countries can affect totals.
 - This first version focuses on historical production and trade. Scenario-based demand forecasts and reserve analysis are planned for a later data phase and will be added only after their downloadable source files are validated.
 
 ## Data licence and attribution
@@ -71,4 +74,4 @@ mineralchain/
 
 ## Project status
 
-Version 0.1.1 — bundled data edition. The visualisation and filtering layer uses the selected historical JSON files stored in the repository. The bundle is validated for JSON format and expected production/import/export sections. Before adding further indicators, validate their units, scope, and publication year against the original source documentation.
+Version 0.2 — clearer labels and coverage-aware comparisons. Year selectors include only years with at least five reporting-country records. Trade charts explain BGS's limited country coverage; concentration is calculated from reporting records only; missing country values are explicitly described as missing, not zero.
