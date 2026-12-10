@@ -35,15 +35,15 @@
  <div class="control"><label for="fromYear">START YEAR</label><select id="fromYear" disabled></select></div>
  <div class="control"><label for="toYear">END YEAR</label><select id="toYear" disabled></select></div>
  <div class="control"><label for="regionFilter">REGION</label><select id="regionFilter" disabled><option value="">All regions</option></select></div>
- <div class="control" style="flex:1"><label for="countrySearch">FIND A COUNTRY</label><input id="countrySearch" type="search" list="countryOptions" placeholder="Type or choose a country, e.g. India…" autocomplete="off" disabled><datalist id="countryOptions"></datalist><span class="control-hint">Choose a suggestion or type the full country name.</span></div>
+ <div class="control" style="flex:1"><label for="countrySearch">FIND A COUNTRY</label><input id="countrySearch" type="search" list="countryOptions" placeholder="Type or choose a country, e.g. India…" autocomplete="off" disabled><datalist id="countryOptions"></datalist><span class="control-hint" id="countrySearchStatus">Choose a suggestion or type the full country name.</span></div>
  <div class="spacer"></div><button class="reset" id="reset" type="button" disabled>RESET VIEW ↺</button>
 </section>
 <div class="error" id="errorBox"></div>
 <section class="kpis">
  <article class="metric" style="--tint:#e4eddf"><div class="label">WORLD POPULATION</div><div class="value" id="globalPop">—</div><div class="foot" id="globalFoot">Latest year available</div></article>
- <article class="metric" style="--tint:#f3e4d9"><div class="label">CHANGE IN SELECTED PERIOD</div><div class="value" id="periodChange">—</div><div class="foot" id="periodFoot">Start to end year</div></article>
+ <article class="metric" style="--tint:#f3e4d9"><div class="label">WORLD POPULATION CHANGE</div><div class="value" id="periodChange">—</div><div class="foot" id="periodFoot">Start to end year</div></article>
  <article class="metric" style="--tint:#e0eaf0"><div class="label">COUNTRIES IN VIEW</div><div class="value" id="countryCount">—</div><div class="foot" id="countryFoot">Countries with observations</div></article>
- <article class="metric" style="--tint:#f4edcf"><div class="label">LARGEST REGION</div><div class="value" id="largestRegion">—</div><div class="foot" id="largestFoot">Share of world population</div></article>
+ <article class="metric" style="--tint:#f4edcf"><div class="label">LARGEST WORLD BANK REGION</div><div class="value" id="largestRegion">—</div><div class="foot" id="largestFoot">Share of world population</div></article>
 </section>
 <section class="country-focus" id="countryFocus" aria-live="polite">
  <div class="focus-header"><h2 id="focusTitle">Selected country analysis</h2><span id="focusPeriod">START YEAR → END YEAR</span></div>
@@ -152,6 +152,11 @@ function chart(id,type,labels,datasets,options={}){
 function render(){
  if(!countries.length)return;
  const d=selected(),periodYears=years.filter(y=>y>=d.from&&y<=d.to);
+ const searchStatus=$('countrySearchStatus');
+ if(!d.rawQuery)searchStatus.textContent='No country selected · showing global overview.';
+ else if(d.selectedCountry)searchStatus.textContent='Selected: '+d.selectedCountry.name+' · country-specific analysis shown below.';
+ else if(d.list.length)searchStatus.textContent=d.list.length+' matching countries · choose a full country name for the country-specific analysis.';
+ else searchStatus.textContent='No country match found · check the spelling or try another name.';
  const countryAtEnd=d.list.map(c=>({...c,pop:popAt(c,d.to),prior:popAt(c,d.to-1)})).filter(c=>c.pop!=null).sort((a,b)=>b.pop-a.pop);
  const startWorld=worldAt(d.from),endWorld=worldAt(d.to),total=endWorld||countryAtEnd.reduce((s,c)=>s+c.pop,0);
  const increase=startWorld&&endWorld?(endWorld-startWorld):null,growth=startWorld&&endWorld?((endWorld/startWorld)-1)*100:null;
