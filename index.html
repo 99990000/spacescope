@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="SpaceScope: interactive dashboard exploring global space launches, mission outcomes and upcoming launches.">
+<meta name="description" content="SpaceScope explores orbital launch attempts, historical mission outcomes, launch states and upcoming missions using GCAT and Launch Library 2 data.">
 <title>SpaceScope | Global Space Intelligence</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,74 +10,175 @@
 <style>
 :root{color-scheme:dark;--bg:#080d19;--panel:#101a2c;--line:#23334d;--muted:#91a3bd;--text:#edf4ff;--cyan:#54d6e8;--blue:#648cff;--green:#50d6a0;--red:#ff7180;--amber:#f5bd61}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#1a3154 0,transparent 38%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}
-.shell{max-width:1480px;margin:auto;padding:26px 30px 45px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07101e;font-size:24px}.brand h1{font-size:20px;letter-spacing:2px;margin:0}.brand small,.mono{font:10px 'DM Mono',monospace;letter-spacing:1.3px;color:var(--muted)}.brand small{display:block;margin-top:4px}.topright{display:flex;align-items:center;gap:12px}.live{display:flex;align-items:center;gap:8px;color:var(--green);font:10px 'DM Mono';letter-spacing:1px}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}button{border:1px solid var(--line);color:var(--text);background:#13213a;padding:10px 14px;border-radius:10px;cursor:pointer;font:11px Manrope}button:hover{border-color:var(--cyan)}button:disabled{opacity:.5;cursor:wait}
-.hero{padding:27px 30px;border:1px solid #2c4568;border-radius:18px;background:linear-gradient(110deg,#142a49dd,#101a2cdd);margin-bottom:17px}.eyebrow{font:10px 'DM Mono';color:var(--cyan);letter-spacing:2px}.hero h2{font-size:clamp(25px,3vw,37px);margin:10px 0 8px}.hero p{margin:0;color:#adbed5;font-size:13px;max-width:760px;line-height:1.7}.meta{display:flex;gap:17px;flex-wrap:wrap;margin-top:17px;color:var(--muted);font:10px 'DM Mono'}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:14px}.card{background:linear-gradient(145deg,#121e32,#0e1728);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.klabel{font:10px 'DM Mono';letter-spacing:1px;color:var(--muted);text-transform:uppercase}.kvalue{font-size:30px;font-weight:800;margin:9px 0 4px}.kfoot{font-size:10px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.head h3{font-size:13px;margin:0}.chartbox{height:255px;position:relative}.chartbox.small{height:225px}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.filters input,.filters select{background:#0a1425;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px;font-size:11px}.filters input{min-width:220px;flex:1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}th{text-align:left;color:var(--muted);font:9px 'DM Mono';letter-spacing:1px;padding:12px;border-bottom:1px solid var(--line)}td{padding:12px;border-bottom:1px solid #1d2a40}tbody tr:hover{background:#17243a}.mission{font-weight:700}.pill{border-radius:20px;padding:5px 8px;font:9px 'DM Mono';display:inline-block}.success{background:#12382f;color:var(--green)}.failure{background:#3a1e2a;color:var(--red)}.upcoming{background:#172c4b;color:var(--cyan)}.other{background:#332b1d;color:var(--amber)}.notice{font-size:10px;color:var(--amber);line-height:1.6;margin-top:12px}.empty{text-align:center;padding:24px;color:var(--muted)}.nextname{font-size:19px;margin:12px 0 6px}.footer{color:#70829e;font-size:10px;line-height:1.7;margin-top:16px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{color:var(--cyan);text-decoration:none}
-@media(max-width:950px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}@media(max-width:560px){.shell{padding:17px 12px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}.hero{padding:21px}.kvalue{font-size:25px}.brand h1{font-size:17px}}
+.shell{max-width:1500px;margin:auto;padding:25px 28px 45px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07101e;font-size:24px}.brand h1{font-size:20px;letter-spacing:2px;margin:0}.brand small{display:block;margin-top:4px;font:10px 'DM Mono';letter-spacing:1.3px;color:var(--muted)}.topright{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.statusline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.live{display:flex;align-items:center;gap:8px;color:var(--green);font:10px 'DM Mono';letter-spacing:1px}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}button{border:1px solid var(--line);color:var(--text);background:#13213a;padding:10px 14px;border-radius:10px;cursor:pointer;font:11px Manrope}button:hover{border-color:var(--cyan)}button:disabled{opacity:.5;cursor:wait}
+.hero{padding:25px 28px;border:1px solid #2c4568;border-radius:18px;background:linear-gradient(110deg,#142a49dd,#101a2cdd);margin-bottom:15px}.eyebrow{font:10px 'DM Mono';color:var(--cyan);letter-spacing:2px}.hero h2{font-size:clamp(25px,3vw,36px);margin:10px 0 8px}.hero p{margin:0;color:#adbed5;font-size:13px;max-width:900px;line-height:1.7}.meta{display:flex;gap:17px;flex-wrap:wrap;margin-top:15px;color:var(--muted);font:10px 'DM Mono'}
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}.filters label{font:9px 'DM Mono';color:var(--muted);letter-spacing:1px;display:flex;gap:7px;align-items:center}.filters select,.filters input{background:#0a1425;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 11px;font-size:11px;max-width:100%}.filters input{min-width:210px;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.card{background:linear-gradient(145deg,#121e32,#0e1728);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.klabel{font:10px 'DM Mono';letter-spacing:1px;color:var(--muted);text-transform:uppercase}.kvalue{font-size:clamp(24px,2.5vw,31px);font-weight:800;margin:9px 0 4px}.kfoot{font-size:10px;color:var(--muted);line-height:1.55}.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:13px;margin-bottom:13px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin-bottom:13px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.head h3{font-size:13px;margin:0}.mono{font:9px 'DM Mono';letter-spacing:1px;color:var(--muted)}.chartbox{height:260px;position:relative}.chartbox.small{height:225px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}th{text-align:left;color:var(--muted);font:9px 'DM Mono';letter-spacing:1px;padding:11px;border-bottom:1px solid var(--line)}td{padding:11px;border-bottom:1px solid #1d2a40}tbody tr:hover{background:#17243a}.mission{font-weight:700}.pill{border-radius:20px;padding:5px 8px;font:9px 'DM Mono';display:inline-block}.success{background:#12382f;color:var(--green)}.failure{background:#3a1e2a;color:var(--red)}.upcoming{background:#172c4b;color:var(--cyan)}.other{background:#332b1d;color:var(--amber)}.notice{font-size:10px;color:var(--amber);line-height:1.6;margin-top:12px}.empty{text-align:center;padding:22px;color:var(--muted);font-size:11px}.subtext{font-size:10px;color:var(--muted);line-height:1.6;margin:0 0 10px}.insight{padding:13px 14px;border-radius:12px;background:#0b1628;border:1px solid #213550;margin-top:9px;font-size:11px;line-height:1.65;color:#c7d5e8}.insight b{color:#fff}.sourcebox{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sourcebox a{color:var(--cyan);text-decoration:none}.sourcebox a:hover{text-decoration:underline}.footer{color:#70829e;font-size:10px;line-height:1.7;margin-top:15px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{color:var(--cyan);text-decoration:none}
+@media(max-width:950px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3,.sourcebox{grid-template-columns:1fr}}@media(max-width:560px){.shell{padding:16px 11px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}.hero{padding:19px}.filters label{width:100%;justify-content:space-between}.filters select{flex:1}.brand h1{font-size:17px}}
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div class="brand"><div class="logo">✦</div><div><h1>SPACESCOPE</h1><small>GLOBAL SPACE INTELLIGENCE</small></div></div><div class="topright"><div class="live"><i class="dot"></i><span id="liveLabel">CONNECTING TO LIVE DATA</span></div><button id="refresh">↻ &nbsp;Refresh data</button></div></header>
-<section class="hero"><div class="eyebrow">MISSION CONTROL / GLOBAL OVERVIEW</div><h2>Humanity's journey beyond Earth.</h2><p>Explore worldwide launch activity, mission outcomes and the organisations pushing the boundaries of space exploration. The dashboard requests recent and upcoming launches from the Launch Library 2 public API.</p><div class="meta"><span>GLOBAL COVERAGE</span><span>LIVE LAUNCH FEED</span><span id="updated">WAITING FOR UPDATE</span></div></section>
-<section class="kpis">
-<div class="card"><div class="klabel">Past launches analysed</div><div class="kvalue" id="total">—</div><div class="kfoot">Records in the recent API sample</div></div>
-<div class="card"><div class="klabel">Successful missions</div><div class="kvalue" id="successful">—</div><div class="kfoot" id="successFoot">Confirmed success status</div></div>
-<div class="card"><div class="klabel">Success rate</div><div class="kvalue" id="rate">—</div><div class="kfoot">Among classified past launches</div></div>
-<div class="card"><div class="klabel">Upcoming launches</div><div class="kvalue" id="upcomingCount">—</div><div class="kfoot">Scheduled records in live feed</div></div>
+<header class="top"><div class="brand"><div class="logo">✦</div><div><h1>SPACESCOPE</h1><small>GLOBAL SPACE INTELLIGENCE</small></div></div><div class="topright"><div class="statusline"><div class="live"><i class="dot"></i><span id="historyLabel">LOADING HISTORICAL DATA</span></div><div class="live" style="color:var(--cyan)"><i class="dot" style="background:var(--cyan);box-shadow:0 0 10px var(--cyan)"></i><span id="launchLabel">LIVE FEED CONNECTING</span></div></div><button id="refresh">↻ &nbsp;Refresh data</button></div></header>
+<section class="hero"><div class="eyebrow">MISSION CONTROL / GLOBAL ORBITAL LAUNCH ARCHIVE</div><h2>Spaceflight, measured across seven decades.</h2><p>Explore real orbital and deep-space launch attempts from 1957 onward, compare launching states, track success and failure trends, and check the upcoming launch schedule. Historical analytics use GCAT records; upcoming missions are retrieved separately from Launch Library 2.</p><div class="meta"><span>1957–2026* COVERAGE</span><span>ORBITAL + DEEP-SPACE ATTEMPTS</span><span id="updated">WAITING FOR DATA</span><span>*2026 IS PARTIAL</span></div></section>
+<section class="filters">
+<label>FROM YEAR <select id="fromYear"></select></label><label>TO YEAR <select id="toYear"></select></label><label>LAUNCHING STATE <select id="stateFilter"><option value="">All states</option></select></label><input id="countrySearch" placeholder="Search state / country…">
+<button id="resetFilters" type="button">Reset filters</button>
 </section>
-<section class="grid2"><div class="card"><div class="head"><h3>Launch activity by year</h3><span class="mono">PAST LAUNCH SAMPLE</span></div><div class="chartbox"><canvas id="trendChart"></canvas></div></div><div class="card"><div class="head"><h3>Mission outcome distribution</h3><span class="mono">PAST LAUNCH SAMPLE</span></div><div class="chartbox"><canvas id="outcomeChart"></canvas></div></div></section>
-<section class="grid3"><div class="card"><div class="head"><h3>Leading launch countries</h3><span class="mono">RECORD COUNT</span></div><div class="chartbox small"><canvas id="countryChart"></canvas></div></div><div class="card"><div class="head"><h3>Launch providers</h3><span class="mono">TOP PROVIDERS</span></div><div class="chartbox small"><canvas id="providerChart"></canvas></div></div><div class="card"><div class="head"><h3>Next scheduled launch</h3><span class="mono">LIVE SCHEDULE</span></div><div id="nextLaunch" class="empty">Loading launch schedule…</div></div></section>
-<section class="card"><div class="head"><h3>Mission explorer</h3><span class="mono" id="recordCount">0 RECORDS</span></div><div class="filters"><input id="search" placeholder="Search mission, rocket or provider…"><select id="countryFilter"><option value="">All countries</option></select><select id="statusFilter"><option value="">All outcomes</option><option>Success</option><option>Failure</option><option>Partial Failure</option><option>Upcoming</option><option>Other</option></select></div><div class="tablewrap"><table><thead><tr><th>MISSION / LAUNCH</th><th>PROVIDER</th><th>ROCKET</th><th>COUNTRY</th><th>DATE (UTC)</th><th>STATUS</th></tr></thead><tbody id="missionRows"><tr><td colspan="6" class="empty">Fetching mission records…</td></tr></tbody></table></div><div class="notice" id="dataNotice">Live data is loading. The API may limit unauthenticated requests.</div></section>
-<footer class="footer"><div>SPACESCOPE · Academic data visualisation project · Chart.js</div><div>Data: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noreferrer">The Space Devs — Launch Library 2</a> · <a href="https://ll.thespacedevs.com/docs/" target="_blank" rel="noreferrer">API documentation</a></div></footer>
+<section class="kpis">
+<div class="card"><div class="klabel">Orbital launch attempts</div><div class="kvalue" id="total">—</div><div class="kfoot" id="totalFoot">All attempts in selected period</div></div>
+<div class="card"><div class="klabel">Successful launches</div><div class="kvalue" id="successful">—</div><div class="kfoot" id="successFoot">GCAT success classification</div></div>
+<div class="card"><div class="klabel">Launch failures</div><div class="kvalue" id="failed">—</div><div class="kfoot" id="failureFoot">GCAT failure classification</div></div>
+<div class="card"><div class="klabel">Success rate</div><div class="kvalue" id="rate">—</div><div class="kfoot" id="rateFoot">Successes ÷ classified outcomes</div></div>
+</section>
+<section class="grid2"><div class="card"><div class="head"><h3>Orbital launch attempts by year</h3><span class="mono">SUCCESS / FAILURE</span></div><p class="subtext">Each bar represents all orbital and deep-space attempts recorded for that year. The 2026 bar is incomplete.</p><div class="chartbox"><canvas id="trendChart"></canvas></div></div><div class="card"><div class="head"><h3>Launch activity by state</h3><span class="mono">SELECTED PERIOD</span></div><p class="subtext">GCAT assigns launches to the launch provider's state; this can differ from the payload owner or launch site.</p><div class="chartbox"><canvas id="stateChart"></canvas></div></div></section>
+<section class="grid3"><div class="card"><div class="head"><h3>Success rate by decade</h3><span class="mono">KNOWN OUTCOMES</span></div><div class="chartbox small"><canvas id="decadeChart"></canvas></div></div><div class="card"><div class="head"><h3>Payloads placed into orbit</h3><span class="mono">ANNUAL TOTAL</span></div><p class="subtext">Payload objects reaching Earth orbit or beyond; this is not a count of launch attempts.</p><div class="chartbox small"><canvas id="payloadChart"></canvas></div></div><div class="card"><div class="head"><h3>What the data says</h3><span class="mono">SELECTED PERIOD</span></div><div id="insights"><div class="empty">Insights appear when the historical dataset loads.</div></div></div></section>
+<section class="grid2"><div class="card"><div class="head"><h3>Launching-state comparison</h3><span class="mono">HISTORICAL TOTALS</span></div><div class="tablewrap"><table><thead><tr><th>LAUNCHING STATE</th><th>ATTEMPTS</th><th>SUCCESSES</th><th>FAILURES</th><th>SUCCESS RATE</th></tr></thead><tbody id="stateRows"><tr><td colspan="5" class="empty">Loading historical records…</td></tr></tbody></table></div></div><div class="card"><div class="head"><h3>Annual launch archive</h3><span class="mono">YEARLY RECORDS</span></div><div class="tablewrap"><table><thead><tr><th>YEAR</th><th>ATTEMPTS</th><th>SUCCESSES</th><th>FAILURES</th><th>SUCCESS RATE</th><th>PAYLOADS</th></tr></thead><tbody id="yearRows"><tr><td colspan="6" class="empty">Loading historical records…</td></tr></tbody></table></div></div></section>
+<section class="grid2"><div class="card"><div class="head"><h3>Upcoming launches</h3><span class="mono">LAUNCH LIBRARY 2 · LIVE</span></div><p class="subtext">Schedule details can change as launch windows are updated by providers.</p><div class="tablewrap"><table><thead><tr><th>MISSION</th><th>PROVIDER</th><th>ROCKET</th><th>DATE (UTC)</th><th>STATUS</th></tr></thead><tbody id="upcomingRows"><tr><td colspan="5" class="empty">Connecting to launch schedule…</td></tr></tbody></table></div></div><div class="card"><div class="head"><h3>Recent launch records</h3><span class="mono">LAUNCH LIBRARY 2 · LIVE</span></div><p class="subtext">Recent individual launches are shown as a feed only; long-run metrics above use the historical GCAT archive.</p><div class="tablewrap"><table><thead><tr><th>MISSION</th><th>PROVIDER</th><th>ROCKET</th><th>DATE (UTC)</th><th>STATUS</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty">Loading recent launches…</td></tr></tbody></table></div></div></section>
+<section class="card"><div class="head"><h3>Data definitions and methodology</h3><span class="mono">READ BEFORE CITING</span></div><div class="sourcebox"><div><p class="subtext"><b>Historical source: GCAT orbital launch log</b><br>Compiled from Jonathan McDowell's General Catalog of Artificial Space Objects (GCAT). The historical dataset counts launches classified as orbital (O) or deep-space (D), including successful and failed attempts. Pad explosions and aborts before liftoff are excluded. 2026 is a partial year in the cited snapshot.</p><p class="subtext"><b>Success-rate calculation</b><br>Success rate = GCAT successes ÷ (GCAT successes + GCAT failures). This is launch-vehicle / orbital-delivery success under GCAT's classification, not a measure of whether every payload completed its mission. Unknown or unclassified outcomes, where present, are excluded from the rate.</p><p class="subtext"><b>Launching state</b><br>State names and groupings follow GCAT. For example, some multinational launch services are recorded under France or ESA; the state assignment does not always indicate where the rocket was built.</p></div><div><p class="subtext"><b>Live launch feed: Launch Library 2</b><br>Upcoming and recent individual mission records are requested separately from The Space Devs' Launch Library 2 API. The public unauthenticated service is rate-limited; the dashboard caches responses in this browser and refreshes sparingly.</p><p class="subtext"><b>Data snapshot and limitations</b><br>Historical CSV snapshot last updated 22 Nov 2026, based on GCAT data through 19 Nov 2026. The full-history charts are not a live event stream. Historical records may be revised by the original catalogue.</p><p class="subtext"><b>Licence and attribution</b><br>Historical GCAT-derived data: CC BY 4.0. Credit Jonathan McDowell, GCAT. Launch Library 2 is provided by The Space Devs.</p></div></div><div class="meta"><a href="https://datahub.io/core/orbital-launches" target="_blank" rel="noreferrer">GCAT-derived dataset &amp; methodology</a><a href="https://planet4589.org/space/gcat/" target="_blank" rel="noreferrer">Jonathan McDowell / GCAT</a><a href="https://thespacedevs.com/llapi" target="_blank" rel="noreferrer">Launch Library 2 API</a><a href="https://ll.thespacedevs.com/docs/" target="_blank" rel="noreferrer">Launch Library 2 documentation</a></div></section>
+<footer class="footer"><div>SPACESCOPE · Global orbital launch analytics · Historical + live schedule</div><div>Historical data: GCAT / DataHub · Live feed: The Space Devs · Charts: Chart.js</div></footer>
 </main>
 <script>
 'use strict';
-const API='https://ll.thespacedevs.com/2.3.0';let past=[],future=[],charts={};
-const $=id=>document.getElementById(id),palette=['#54d6e8','#648cff','#50d6a0','#f5bd61','#bd8cff','#ff8191','#65b7d8'];
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function statusOf(x){const s=(x.status?.name||'Unknown').toLowerCase();if(s.includes('success'))return 'Success';if(s.includes('partial'))return 'Partial Failure';if(s.includes('failure'))return 'Failure';if(s.includes('go')||s.includes('tbd')||s.includes('hold'))return 'Upcoming';return 'Other'}
-function mission(x){return x.name||x.mission?.name||'Unnamed mission'}
-function provider(x){return x.launch_service_provider?.name||x.launch_service_provider?.abbrev||'Unknown'}
-function rocket(x){return x.rocket?.configuration?.full_name||x.rocket?.configuration?.name||'—'}
-function country(x){return x.pad?.location?.country?.name||'Unknown'}
-function date(x){return x.net?new Date(x.net):null}
-function fmt(x){const d=date(x);return d&&!isNaN(d)?d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'—'}
-async function get(path){const r=await fetch(API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('API '+r.status);return r.json()}
-function makeChart(id,type,labels,datasets,extra={}){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut',position:'bottom',labels:{color:'#9eb0ca',boxWidth:9,font:{size:10}}}},scales:type==='doughnut'?{}:{x:{ticks:{color:'#8ea0bb',font:{size:9}},grid:{color:'#23334d'}},y:{beginAtZero:true,ticks:{color:'#8ea0bb',font:{size:9},precision:0},grid:{color:'#23334d'}}},...extra}})}
-function draw(){
- const classified=past.filter(x=>['Success','Failure','Partial Failure'].includes(statusOf(x))),ok=classified.filter(x=>statusOf(x)==='Success').length;
- $('total').textContent=past.length.toLocaleString();$('successful').textContent=ok.toLocaleString();$('rate').textContent=classified.length?Math.round(ok/classified.length*100)+'%':'—';$('successFoot').textContent=classified.length+' launches with classified outcomes';$('upcomingCount').textContent=future.length.toLocaleString();
- const years={};past.forEach(x=>{const d=date(x);if(d&&!isNaN(d)){const y=d.getUTCFullYear();years[y]=(years[y]||0)+1}});const ys=Object.keys(years).sort();
- makeChart('trendChart','bar',ys,[{label:'Launches',data:ys.map(y=>years[y]),backgroundColor:'#54d6e8aa',borderRadius:5}]);
- const outcomes=['Success','Failure','Partial Failure','Other'];makeChart('outcomeChart','doughnut',outcomes,[{data:outcomes.map(s=>past.filter(x=>statusOf(x)===s).length),backgroundColor:['#50d6a0','#ff7180','#f5bd61','#648cff'],borderWidth:0}]);
- const bc={},bp={};past.forEach(x=>{bc[country(x)]=(bc[country(x)]||0)+1;bp[provider(x)]=(bp[provider(x)]||0)+1});
- const topC=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,6),topP=Object.entries(bp).sort((a,b)=>b[1]-a[1]).slice(0,6);
- makeChart('countryChart','bar',topC.map(x=>x[0]),[{data:topC.map(x=>x[1]),backgroundColor:palette,borderRadius:4}],{indexAxis:'y',plugins:{legend:{display:false}}});
- makeChart('providerChart','bar',topP.map(x=>x[0]),[{data:topP.map(x=>x[1]),backgroundColor:palette,borderRadius:4}],{indexAxis:'y',plugins:{legend:{display:false}}});
- const next=[...future].sort((a,b)=>(date(a)||0)-(date(b)||0))[0];
- $('nextLaunch').innerHTML=next?'<div class="eyebrow">'+esc(provider(next).toUpperCase())+'</div><div class="nextname">'+esc(mission(next))+'</div><div class="kfoot">'+esc(rocket(next))+'<br>'+esc(country(next))+'</div><div class="mono" style="margin-top:16px;color:var(--cyan)">'+(date(next)?date(next).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC':'Date to be confirmed')+'</div>':'<div class="empty">No upcoming launch currently listed.</div>';
- const countries=[...new Set([...past,...future].map(country))].sort(),cf=$('countryFilter'),old=cf.value;cf.innerHTML='<option value="">All countries</option>'+countries.map(c=>'<option>'+esc(c)+'</option>').join('');cf.value=countries.includes(old)?old:'';
- filterRows();
+const YEAR_URL='https://datahub.io/core/orbital-launches/_r/-/data/orbital-launches-by-year.csv';
+const STATE_URL='https://datahub.io/core/orbital-launches/_r/-/data/orbital-launches-by-state.csv';
+const LL2='https://ll.thespacedevs.com/2.3.0';
+let annual=[],states=[],upcoming=[],recent=[],charts={};
+const $=id=>document.getElementById(id);
+const fmtN=n=>Number(n||0).toLocaleString('en-US');
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const palette=['#54d6e8','#648cff','#50d6a0','#f5bd61','#bd8cff','#ff8191','#65b7d8','#9bb3ff'];
+function parseCSV(text){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}
+  else if(ch===','&&!quoted){row.push(field);field=''}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(v=>v!==''))rows.push(row);row=[];field=''}
+  else field+=ch;
+ }
+ if(field!==''||row.length){row.push(field);rows.push(row)}
+ if(!rows.length)return [];
+ const headers=rows.shift().map(x=>x.trim().replace(/^\uFEFF/,''));
+ return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]??'').trim()])));
 }
-function filterRows(){
- const q=$('search').value.toLowerCase(),c=$('countryFilter').value,s=$('statusFilter').value;
- const rows=[...future.map(x=>({...x,__up:true})),...past].filter(x=>(!q||[mission(x),provider(x),rocket(x),country(x)].join(' ').toLowerCase().includes(q))&&(!c||country(x)===c)&&(!s||(x.__up?'Upcoming':statusOf(x))===s));
- $('recordCount').textContent=rows.length+' RECORDS';
- $('missionRows').innerHTML=rows.slice(0,100).map(x=>{const st=x.__up?'Upcoming':statusOf(x),cls=st==='Success'?'success':st==='Failure'||st==='Partial Failure'?'failure':st==='Upcoming'?'upcoming':'other';return '<tr><td class="mission">'+esc(mission(x))+'</td><td>'+esc(provider(x))+'</td><td>'+esc(rocket(x))+'</td><td>'+esc(country(x))+'</td><td>'+fmt(x)+'</td><td><span class="pill '+cls+'">'+esc(st)+'</span></td></tr>'}).join('')||'<tr><td colspan="6" class="empty">No missions match these filters.</td></tr>';
+async function fetchText(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' for historical data');return r.text()}
+async function loadHistory(){
+ const cached=localStorage.getItem('spacescope-gcat-history');
+ try{
+  const [y,s]=await Promise.all([fetchText(YEAR_URL),fetchText(STATE_URL)]);
+  annual=parseCSV(y).map(r=>({year:num(r.year),attempts:num(r.attempts),successes:num(r.successes),failures:num(r.failures),payloads:num(r.payloads_to_orbit)})).filter(r=>r.year>0).sort((a,b)=>a.year-b.year);
+  states=parseCSV(s).map(r=>({year:num(r.year),code:r.state_code||'',name:r.state_name||r.state_code||'Unknown',attempts:num(r.attempts),successes:num(r.successes),failures:num(r.failures)})).filter(r=>r.year>0&&r.name);
+  if(!annual.length||!states.length)throw new Error('Historical CSV contained no usable rows');
+  localStorage.setItem('spacescope-gcat-history',JSON.stringify({annual,states,savedAt:new Date().toISOString()}));
+  $('historyLabel').textContent='GCAT ARCHIVE LOADED';
+ }catch(e){
+  if(cached){try{const c=JSON.parse(cached);annual=c.annual||[];states=c.states||[];$('historyLabel').textContent='GCAT CACHED ARCHIVE'}catch(_){annual=[];states=[]}}
+  if(!annual.length){$('historyLabel').textContent='HISTORICAL DATA UNAVAILABLE';$('insights').innerHTML='<div class="empty">Could not retrieve the GCAT dataset. Check your connection and refresh.</div>'}
+  $('dataNotice')?.textContent;
+ }
+}
+function cacheRead(key,maxAge){try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.savedAt<maxAge)return c.data}catch(_){}return null}
+function cacheWrite(key,data){try{localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),data}))}catch(_){}}
+async function fetchJSON(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Launch API returned '+r.status);return r.json()}
+async function loadLaunchFeeds(){
+ const cachedUp=cacheRead('spacescope-upcoming',15*60*1000),cachedRecent=cacheRead('spacescope-recent',15*60*1000);
+ if(cachedUp)upcoming=cachedUp;if(cachedRecent)recent=cachedRecent;
+ if(cachedUp&&cachedRecent){$('launchLabel').textContent='LL2 LIVE FEED · CACHED';renderFeeds();return}
+ try{
+  const results=await Promise.all([
+   cachedUp?Promise.resolve({results:cachedUp}):fetchJSON(LL2+'/launches/upcoming/?limit=15&ordering=net'),
+   cachedRecent?Promise.resolve({results:cachedRecent}):fetchJSON(LL2+'/launches/previous/?limit=15&ordering=-net')
+  ]);
+  upcoming=results[0].results||[];recent=results[1].results||[];
+  cacheWrite('spacescope-upcoming',upcoming);cacheWrite('spacescope-recent',recent);
+  $('launchLabel').textContent='LL2 LIVE FEED CONNECTED';renderFeeds();
+ }catch(e){
+  $('launchLabel').textContent=(upcoming.length||recent.length)?'LL2 CACHED FEED':'LL2 FEED UNAVAILABLE';
+  if(!upcoming.length)$('upcomingRows').innerHTML='<tr><td colspan="5" class="empty">Live schedule unavailable: '+escapeHTML(e.message)+'</td></tr>';
+  if(!recent.length)$('recentRows').innerHTML='<tr><td colspan="5" class="empty">Recent launch feed unavailable. Historical analytics remain available.</td></tr>';
+  renderFeeds();
+ }
+}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function launchStatus(x){const s=String(x.status?.abbrev||x.status?.name||'Unknown').toLowerCase();if(s.includes('success'))return ['Success','success'];if(s.includes('failure'))return ['Failure','failure'];if(s.includes('partial'))return ['Partial failure','other'];if(s.includes('hold')||s.includes('tbd')||s.includes('go')||s.includes('flight'))return ['Scheduled / pending','upcoming'];return [x.status?.name||'Status unknown','other']}
+function launchProvider(x){return x.launch_service_provider?.name||'—'}
+function launchRocket(x){return x.rocket?.configuration?.full_name||x.rocket?.configuration?.name||'—'}
+function launchCountry(x){return x.pad?.location?.country?.name||'—'}
+function launchDate(x){if(!x.net)return 'TBC';const d=new Date(x.net);return isNaN(d)?'TBC':d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC'}
+function missionName(x){return x.name||x.mission?.name||'Unnamed launch'}
+function feedRow(x){const st=launchStatus(x);return '<tr><td class="mission">'+escapeHTML(missionName(x))+'</td><td>'+escapeHTML(launchProvider(x))+'</td><td>'+escapeHTML(launchRocket(x))+'</td><td>'+escapeHTML(launchDate(x))+'</td><td><span class="pill '+st[1]+'">'+escapeHTML(st[0])+'</span></td></tr>'}
+function renderFeeds(){
+ $('upcomingRows').innerHTML=upcoming.length?upcoming.slice(0,15).map(feedRow).join(''):'<tr><td colspan="5" class="empty">No upcoming launch records available.</td></tr>';
+ $('recentRows').innerHTML=recent.length?recent.slice(0,15).map(feedRow).join(''):'<tr><td colspan="5" class="empty">No recent launch records available.</td></tr>';
+}
+function makeChart(id,type,labels,datasets,extra={}){
+ if(charts[id])charts[id].destroy();
+ const isPie=type==='doughnut'||type==='pie';
+ charts[id]=new Chart($(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:isPie||datasets.length>1,position:'bottom',labels:{color:'#9eb0ca',boxWidth:9,font:{size:10}}}},scales:isPie?{}:{x:{stacked:type==='bar'&&extra.stacked===true,ticks:{color:'#8ea0bb',font:{size:9},maxRotation:0,autoSkip:true},grid:{color:'#23334d'}},y:{stacked:type==='bar'&&extra.stacked===true,beginAtZero:true,ticks:{color:'#8ea0bb',font:{size:9},precision:0},grid:{color:'#23334d'}}},...extra}})}
+function setupYearFilters(){
+ const years=annual.map(r=>r.year),min=Math.min(...years),max=Math.max(...years);
+ $('fromYear').innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+ $('toYear').innerHTML=years.map(y=>'<option value="'+y+'">'+y+(y===max?' *':'')+'</option>').join('');
+ $('fromYear').value=min;$('toYear').value=max;
+ const names=[...new Set(states.map(r=>r.name))].sort((a,b)=>a.localeCompare(b));
+ $('stateFilter').innerHTML='<option value="">All states</option>'+names.map(n=>'<option value="'+escapeHTML(n)+'">'+escapeHTML(n)+'</option>').join('');
+}
+function selected(){
+ let from=num($('fromYear').value),to=num($('toYear').value);if(from>to){const t=from;from=to;to=t}
+ const country=$('stateFilter').value,search=$('countrySearch').value.trim().toLowerCase();
+ const years=annual.filter(r=>r.year>=from&&r.year<=to);
+ const countryRows=states.filter(r=>r.year>=from&&r.year<=to&&(!country||r.name===country)&&(!search||r.name.toLowerCase().includes(search)));
+ return {from,to,years,countryRows};
+}
+function rate(s,f){const n=s+f;return n?((s/n)*100):null}
+function insightsFor(data,total,success,fail,byState){
+ const busiest=data.years.reduce((a,b)=>b.attempts>a.attempts?b:a,{attempts:-1});
+ const top=[...byState].sort((a,b)=>b.attempts-a.attempts)[0];
+ const rr=rate(success,fail);
+ $('insights').innerHTML=
+ '<div class="insight"><b>'+fmtN(total)+'</b> orbital and deep-space attempts are recorded from '+data.from+' to '+data.to+' in the selected view.</div>'+
+ (busiest.attempts>=0?'<div class="insight">Busiest year in this range: <b>'+busiest.year+'</b> with <b>'+fmtN(busiest.attempts)+'</b> attempts.</div>':'')+
+ (top?'<div class="insight">Largest launching-state total in this range: <b>'+escapeHTML(top.name)+'</b> with <b>'+fmtN(top.attempts)+'</b> attempts.</div>':'')+
+ '<div class="insight">Known-outcome success rate: <b>'+(rr===null?'—':rr.toFixed(1)+'%')+'</b>. It is calculated from successes and failures only.</div>';
+}
+function render(){
+ if(!annual.length)return;
+ const d=selected(),years=d.years;
+ const total=years.reduce((s,r)=>s+r.attempts,0),success=years.reduce((s,r)=>s+r.successes,0),fail=years.reduce((s,r)=>s+r.failures,0),unknown=Math.max(0,total-success-fail);
+ $('total').textContent=fmtN(total);$('successful').textContent=fmtN(success);$('failed').textContent=fmtN(fail);$('rate').textContent=rate(success,fail)===null?'—':rate(success,fail).toFixed(1)+'%';
+ $('totalFoot').textContent=d.from+'–'+d.to+' · '+years.length+' annual records'+(d.to===Math.max(...annual.map(r=>r.year))?' · latest year partial':'');
+ $('successFoot').textContent=total?((success/total)*100).toFixed(1)+'% of attempts':'No records in selected range';
+ $('failureFoot').textContent=total?((fail/total)*100).toFixed(1)+'% of attempts':'No records in selected range';
+ $('rateFoot').textContent=fmtN(success+fail)+' known outcomes; '+fmtN(unknown)+' unclassified';
+ const labels=years.map(r=>String(r.year)+(r.year===2026?'*':''));
+ makeChart('trendChart','bar',labels,[
+  {label:'Successful',data:years.map(r=>r.successes),backgroundColor:'#50d6a0',stack:'outcomes'},
+  {label:'Failed',data:years.map(r=>r.failures),backgroundColor:'#ff7180',stack:'outcomes'},
+  {label:'Unclassified',data:years.map(r=>Math.max(0,r.attempts-r.successes-r.failures)),backgroundColor:'#648cff',stack:'outcomes'}
+ ],{stacked:true});
+ const grouped={};d.countryRows.forEach(r=>{if(!grouped[r.name])grouped[r.name]={name:r.name,attempts:0,successes:0,failures:0};grouped[r.name].attempts+=r.attempts;grouped[r.name].successes+=r.successes;grouped[r.name].failures+=r.failures});
+ const byState=Object.values(grouped).sort((a,b)=>b.attempts-a.attempts);
+ const topStates=byState.slice(0,10);
+ makeChart('stateChart','bar',topStates.map(x=>x.name),[{label:'Launch attempts',data:topStates.map(x=>x.attempts),backgroundColor:palette,borderRadius:4}],{indexAxis:'y',plugins:{legend:{display:false}}});
+ const decades={};years.forEach(r=>{const dec=Math.floor(r.year/10)*10;if(!decades[dec])decades[dec]={s:0,f:0};decades[dec].s+=r.successes;decades[dec].f+=r.failures});
+ const decs=Object.entries(decades).sort((a,b)=>Number(a[0])-Number(b[0]));
+ makeChart('decadeChart','line',decs.map(x=>x[0]+'s'),[{label:'Success rate',data:decs.map(x=>rate(x[1].s,x[1].f)===null?null:Number(rate(x[1].s,x[1].f).toFixed(1))),borderColor:'#54d6e8',backgroundColor:'#54d6e833',pointRadius:3,tension:.25,fill:true}],{scales:{x:{ticks:{color:'#8ea0bb',font:{size:9}},grid:{color:'#23334d'}},y:{min:0,max:100,ticks:{color:'#8ea0bb',callback:v=>v+'%'},grid:{color:'#23334d'}}}});
+ makeChart('payloadChart','line',labels,[{label:'Payloads to orbit',data:years.map(r=>r.payloads),borderColor:'#bd8cff',backgroundColor:'#bd8cff33',pointRadius:2,tension:.22,fill:true}],{scales:{x:{ticks:{color:'#8ea0bb',font:{size:9},maxTicksLimit:8},grid:{color:'#23334d'}},y:{beginAtZero:true,ticks:{color:'#8ea0bb'},grid:{color:'#23334d'}}}});
+ $('stateRows').innerHTML=byState.slice(0,30).map(x=>'<tr><td class="mission">'+escapeHTML(x.name)+'</td><td>'+fmtN(x.attempts)+'</td><td>'+fmtN(x.successes)+'</td><td>'+fmtN(x.failures)+'</td><td>'+(rate(x.successes,x.failures)===null?'—':rate(x.successes,x.failures).toFixed(1)+'%')+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No state rows for these filters.</td></tr>';
+ $('yearRows').innerHTML=[...years].reverse().map(r=>'<tr><td class="mission">'+r.year+(r.year===2026?' *':'')+'</td><td>'+fmtN(r.attempts)+'</td><td>'+fmtN(r.successes)+'</td><td>'+fmtN(r.failures)+'</td><td>'+(rate(r.successes,r.failures)===null?'—':rate(r.successes,r.failures).toFixed(1)+'%')+'</td><td>'+fmtN(r.payloads)+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No annual rows for these filters.</td></tr>';
+ insightsFor(d,total,success,fail,byState);
 }
 async function load(){
- const btn=$('refresh');btn.disabled=true;$('liveLabel').textContent='UPDATING LIVE FEED';$('dataNotice').textContent='Requesting recent and upcoming launches from Launch Library 2…';
- try{
-  const [p,f]=await Promise.all([get('/launches/previous/?limit=100&ordering=-net'),get('/launches/upcoming/?limit=30&ordering=net')]);
-  past=p.results||[];future=f.results||[];sessionStorage.setItem('spacescope-cache',JSON.stringify({past,future}));$('liveLabel').textContent='LIVE API CONNECTED';
-  $('dataNotice').textContent='Live data loaded from Launch Library 2. The free unauthenticated tier may be rate-limited; refresh sparingly.';
- }catch(e){
-  let cache=null;try{cache=JSON.parse(sessionStorage.getItem('spacescope-cache')||'null')}catch(_){}
-  if(cache){past=cache.past||[];future=cache.future||[];$('liveLabel').textContent='CACHED DATA';$('dataNotice').textContent='Live refresh failed ('+e.message+'). Showing the last successful response cached in this browser.'}
-  else{$('liveLabel').textContent='API UNAVAILABLE';$('dataNotice').textContent='Could not load live launch data ('+e.message+'). Check your connection or try again later. Metrics are left blank rather than showing invented numbers.';past=[];future=[]}
- }
- $('updated').textContent='UPDATED '+new Date().toLocaleTimeString();draw();btn.disabled=false;
+ $('refresh').disabled=true;$('updated').textContent='UPDATING DATA';
+ await loadHistory();
+ if(annual.length){setupYearFilters();render();$('updated').textContent='HISTORICAL SNAPSHOT · UPDATED 22 NOV 2026';}
+ else{$('updated').textContent='HISTORICAL DATA UNAVAILABLE';}
+ await loadLaunchFeeds();
+ $('refresh').disabled=false;
 }
-$('refresh').addEventListener('click',load);['search','countryFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',filterRows));load();
+['fromYear','toYear','stateFilter'].forEach(id=>$(id).addEventListener('change',render));
+$('countrySearch').addEventListener('input',render);
+$('resetFilters').addEventListener('click',()=>{if(annual.length){$('fromYear').value=Math.min(...annual.map(r=>r.year));$('toYear').value=Math.max(...annual.map(r=>r.year));$('stateFilter').value='';$('countrySearch').value='';render()}});
+$('refresh').addEventListener('click',()=>{localStorage.removeItem('spacescope-upcoming');localStorage.removeItem('spacescope-recent');load()});
+load();
 </script></body></html>
