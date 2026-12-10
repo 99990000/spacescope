@@ -224,7 +224,7 @@ function renderLine(hostId,series,titleLabel){
 function renderConcentration(map,from,to){
  const years=yearList(map).filter(y=>y>=from&&y<=to);
  const series=years.map(y=>{
-  const rows=Object.entries(map[String(y)]||{}).map(([code,value])=>({code,value:Number(value)})).filter(x=>Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>b.value-a.value);
+  const rows=Object.entries(map[String(y)]||{}).map(([code,value])=>({code,value:Number(value)})).filter(x=>!/^(WLD|WRL|WORLD)$/i.test(x.code)&&Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>b.value-a.value);
   const total=rows.reduce((a,x)=>a+x.value,0);
   return rows.length>=5&&total?{year:y,value:rows.slice(0,3).reduce((a,x)=>a+x.value,0)/total*100,reporters:rows.length}:null;
  }).filter(Boolean);
