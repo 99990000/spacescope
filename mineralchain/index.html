@@ -73,7 +73,7 @@ select{width:100%;border:1px solid #3b4b50;border-radius:7px;background:#111b20;
   <div class="insight"><b>Concentration indicator</b><p>Top-three share measures reported production concentration, not a formal market-power assessment.</p></div>
   <div class="insight"><b>Units matter</b><p>Compare trends within a mineral. Mine-production units can differ between commodities.</p></div>
 </section>
-<div class="sourcebox"><strong>Data sources and method.</strong> Historical data files are bundled with this dashboard and served from the same GitHub Pages project, so the charts do not depend on a live third-party API request. The files are compiled by <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">mineral.watch open data</a> from the British Geological Survey's World Mineral Statistics (1970–2024). Mine production for copper, cobalt and nickel is reported as metal content; lithium uses lithium-mineral gross tonnes; graphite refers to natural graphite. Imports and exports are reported in metric tonnes where specified. Country totals represent reporting entities and should not be interpreted as a complete world balance. The compiled data is licensed CC BY-NC-SA 4.0; underlying statistics remain with their publishers. This student project is non-commercial and attributes both the compiler and original publisher. <a href="https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/" target="_blank" rel="noreferrer">BGS source</a> · <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">Dataset catalogue and licence</a>.</div>
+<div class="sourcebox"><strong>Data source, coverage and interpretation.</strong> Historical country statistics are compiled from the British Geological Survey (BGS) World Mineral Statistics. BGS states that trade statistics are available for all countries up to 2002 and for selected European countries from 2003 to 2018. The dashboard includes only years with at least five reporting countries in its year selectors and concentration calculations; later one-country entries are excluded. A missing country-year record means <em>no value was published in this dataset</em> — it does not mean zero. Copper, cobalt and nickel mine production are reported as tonnes of metal content; lithium production is reported as metric tonnes of lithium minerals; natural graphite production is metric tonnes. Trade quantities are metric tonnes. Country totals sum the available reporting records and are not necessarily complete world totals. The JSON compilation is licensed CC BY-NC-SA 4.0; this educational project credits both the compiler and original publisher. Sources: <a href="https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/world-mineral-statistics-data-download/" target="_blank" rel="noreferrer">BGS data and coverage notes</a> · <a href="https://mineral.watch/data/" target="_blank" rel="noreferrer">mineral.watch data catalogue and licence</a>.</div>
 <footer class="footer"><div>MINERALCHAIN · Version 0.2 · Historical data edition 1970–2024</div><div>Built for research and learning · <a href="https://github.com/99990000/spacescope/tree/main/mineralchain" target="_blank" rel="noreferrer">View project source</a></div></footer>
 </div>
 <script>
@@ -82,11 +82,11 @@ select{width:100%;border:1px solid #3b4b50;border-radius:7px;background:#111b20;
 const BASE='./data/';
 const COUNTRIES_URL=BASE+'countries.json';
 const MINERALS={
- copper:{label:'Copper',production:'copper-mine',trade:'copper',productionUnit:'tonnes (metal content)',tradeUnit:'tonnes (metric)'},
- lithium:{label:'Lithium',production:'lithium-minerals',trade:'lithium',productionUnit:'tonnes (lithium minerals)',tradeUnit:'tonnes (metric)'},
- nickel:{label:'Nickel',production:'nickel-mine',trade:'nickel',productionUnit:'tonnes (metal content)',tradeUnit:'tonnes (metric)'},
- cobalt:{label:'Cobalt',production:'cobalt-mine',trade:'cobalt',productionUnit:'tonnes (metal content)',tradeUnit:'tonnes (metric)'},
- graphite:{label:'Natural graphite',production:'graphite',trade:'graphite',productionUnit:'tonnes (metric)',tradeUnit:'tonnes (metric)'}
+ copper:{label:'Copper',production:'copper-mine',trade:'copper',productionUnit:'tonnes of copper content',tradeUnit:'tonnes (metric)'},
+ lithium:{label:'Lithium',production:'lithium-minerals',trade:'lithium',productionUnit:'metric tonnes of lithium minerals',tradeUnit:'tonnes (metric)'},
+ nickel:{label:'Nickel',production:'nickel-mine',trade:'nickel',productionUnit:'tonnes of nickel content',tradeUnit:'tonnes (metric)'},
+ cobalt:{label:'Cobalt',production:'cobalt-mine',trade:'cobalt',productionUnit:'tonnes of cobalt content',tradeUnit:'tonnes (metric)'},
+ graphite:{label:'Natural graphite',production:'graphite',trade:'graphite',productionUnit:'metric tonnes of natural graphite',tradeUnit:'tonnes (metric)'}
 };
 const $=id=>document.getElementById(id);
 let countryNames={},cache={},current={mineral:null,production:null,trade:null,metric:'Production',years:[],country:''},loading=false;
@@ -203,7 +203,7 @@ function renderBars(rows){
   axisText(svg,Math.min(607,left+width+7),y+13,fmt(d.value),'start');
   const title=svgNode('title',{},d.name+': '+full(d.value)+' '+currentUnit());svg.lastChild.appendChild(title);
  });
- axisTitle(svg,337,260,'Reported quantity ('+currentUnit()+')',0);
+ axisTitle(svg,337,260,'Reported quantity · '+currentUnit(),0);
 }
 function renderLine(hostId,series,titleLabel){
  const svg=chartBase(hostId,titleLabel);
@@ -219,7 +219,7 @@ function renderLine(hostId,series,titleLabel){
   pts.forEach((p,i)=>{if(i===0||i===pts.length-1){const c=svgNode('circle',{cx:p[0],cy:p[1],r:3.3,fill:colors[idx%colors.length]});c.appendChild(svgNode('title',{},item.name+' · '+item.values[i].year+': '+full(item.values[i].value)+' '+currentUnit()));svg.appendChild(c)}});
  });
  axisTitle(svg,329,258,'Year',0);
- axisTitle(svg,12,120,'Reported quantity ('+currentUnit()+')',-90);
+ axisTitle(svg,12,120,'Quantity ('+currentUnit()+')',-90);
 }
 function renderConcentration(map,from,to){
  const years=yearList(map).filter(y=>y>=from&&y<=to);
