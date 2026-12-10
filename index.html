@@ -39,8 +39,7 @@
 </main>
 <script>
 'use strict';
-const YEAR_URL='https://datahub.io/core/orbital-launches/_r/-/data/orbital-launches-by-year.csv';
-const STATE_URL='https://datahub.io/core/orbital-launches/_r/-/data/orbital-launches-by-state.csv';
+const HISTORY_URL='https://aidb.si/d/orbital-launches-by-country-and-year.csv';
 const LL2='https://ll.thespacedevs.com/2.3.0';
 let annual=[],states=[],upcoming=[],recent=[],charts={};
 const $=id=>document.getElementById(id);
@@ -63,18 +62,22 @@ function parseCSV(text){
 }
 async function fetchText(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' for historical data');return r.text()}
 async function loadHistory(){
- const cached=localStorage.getItem('spacescope-gcat-history');
+ let cached=null;
+ try{cached=JSON.parse(localStorage.getItem('spacescope-aidb-country-year')||'null')}catch(_){}
  try{
-  const [y,s]=await Promise.all([fetchText(YEAR_URL),fetchText(STATE_URL)]);
-  annual=parseCSV(y).map(r=>({year:num(r.year),attempts:num(r.attempts),successes:num(r.successes),failures:num(r.failures),payloads:num(r.payloads_to_orbit)})).filter(r=>r.year>0).sort((a,b)=>a.year-b.year);
-  states=parseCSV(s).map(r=>({year:num(r.year),code:r.state_code||'',name:r.state_name||r.state_code||'Unknown',attempts:num(r.attempts),successes:num(r.successes),failures:num(r.failures)})).filter(r=>r.year>0&&r.name);
-  if(!annual.length||!states.length)throw new Error('Historical CSV contained no usable rows');
-  localStorage.setItem('spacescope-gcat-history',JSON.stringify({annual,states,savedAt:new Date().toISOString()}));
-  $('historyLabel').textContent='GCAT ARCHIVE LOADED';
+  const csv=await fetchText(HISTORY_URL);
+  const raw=parseCSV(csv);
+  states=raw.map(r=>({year:num(r.year),code:r.country||'',name:r.country||'Unknown',attempts:num(r.launches),successes:num(r.successes),failures:num(r.failures),payloads:num(r.payload_mass_t)})).filter(r=>r.year>=1957&&r.name!=='Unknown');
+  if(states.length<100||!states.some(r=>r.year===1957))throw new Error('The historical CSV did not return expected country-by-year records');
+  const byYear={};
+  states.forEach(r=>{if(!byYear[r.year])byYear[r.year]={year:r.year,attempts:0,successes:0,failures:0,payloads:0};byYear[r.year].attempts+=r.attempts;byYear[r.year].successes+=r.successes;byYear[r.year].failures+=r.failures;byYear[r.year].payloads+=r.payloads});
+  annual=Object.values(byYear).sort((a,b)=>a.year-b.year);
+  localStorage.setItem('spacescope-aidb-country-year',JSON.stringify({annual,states,savedAt:new Date().toISOString()}));
+  $('historyLabel').textContent='GCAT ARCHIVE LOADED';$('historyLabel').style.color='var(--green)';
  }catch(e){
-  if(cached){try{const c=JSON.parse(cached);annual=c.annual||[];states=c.states||[];$('historyLabel').textContent='GCAT CACHED ARCHIVE'}catch(_){annual=[];states=[]}}
-  if(!annual.length){$('historyLabel').textContent='HISTORICAL DATA UNAVAILABLE';$('insights').innerHTML='<div class="empty">Could not retrieve the GCAT dataset. Check your connection and refresh.</div>'}
-   }
+  if(cached?.annual?.length&&cached?.states?.length){annual=cached.annual;states=cached.states;$('historyLabel').textContent='GCAT CACHED ARCHIVE';$('historyLabel').style.color='var(--amber)';}
+  else{annual=[];states=[];$('historyLabel').textContent='HISTORICAL DATA UNAVAILABLE';$('historyLabel').style.color='var(--red)';$('insights').innerHTML='<div class="empty">Could not load historical launch records ('+escapeHTML(e.message)+'). Check your connection and refresh.</div>';}
+ }
 }
 function cacheRead(key,maxAge){try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.savedAt<maxAge)return c.data}catch(_){}return null}
 function cacheWrite(key,data){try{localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),data}))}catch(_){}}
@@ -120,7 +123,7 @@ function setupYearFilters(){
  $('toYear').innerHTML=years.map(y=>'<option value="'+y+'">'+y+(y===max?' *':'')+'</option>').join('');
  $('fromYear').value=min;$('toYear').value=max;
  const names=[...new Set(states.map(r=>r.name))].sort((a,b)=>a.localeCompare(b));
- $('stateFilter').innerHTML='<option value="">All states</option>'+names.map(n=>'<option value="'+escapeHTML(n)+'">'+escapeHTML(n)+'</option>').join('');
+ $('stateFilter').innerHTML='<option value="">All countries</option>'+names.map(n=>'<option value="'+escapeHTML(n)+'">'+escapeHTML(n)+'</option>').join('');
 }
 function selected(){
  let from=num($('fromYear').value),to=num($('toYear').value);if(from>to){const t=from;from=to;to=t}
@@ -131,8 +134,8 @@ function selected(){
  let years=baseYears;
  if(isScoped){
   const byYear={};
-  countryRows.forEach(r=>{if(!byYear[r.year])byYear[r.year]={attempts:0,successes:0,failures:0};byYear[r.year].attempts+=r.attempts;byYear[r.year].successes+=r.successes;byYear[r.year].failures+=r.failures});
-  years=baseYears.map(r=>({year:r.year,attempts:byYear[r.year]?.attempts||0,successes:byYear[r.year]?.successes||0,failures:byYear[r.year]?.failures||0,payloads:null}));
+  countryRows.forEach(r=>{if(!byYear[r.year])byYear[r.year]={attempts:0,successes:0,failures:0,payloads:0};byYear[r.year].attempts+=r.attempts;byYear[r.year].successes+=r.successes;byYear[r.year].failures+=r.failures;byYear[r.year].payloads+=r.payloads});
+  years=baseYears.map(r=>({year:r.year,attempts:byYear[r.year]?.attempts||0,successes:byYear[r.year]?.successes||0,failures:byYear[r.year]?.failures||0,payloads:byYear[r.year]?.payloads||0}));
  }
  return {from,to,years,baseYears,countryRows,isScoped};
 }
@@ -151,11 +154,11 @@ function render(){
  if(!annual.length)return;
  const d=selected(),years=d.years;
  const total=years.reduce((s,r)=>s+r.attempts,0),success=years.reduce((s,r)=>s+r.successes,0),fail=years.reduce((s,r)=>s+r.failures,0),unknown=Math.max(0,total-success-fail);
- const payloadTotal=d.isScoped?null:d.baseYears.reduce((s,r)=>s+r.payloads,0);
+ const payloadTotal=years.reduce((s,r)=>s+r.payloads,0);
  $('total').textContent=fmtN(total);$('successful').textContent=fmtN(success);$('failed').textContent=fmtN(fail);$('rate').textContent=rate(success,fail)===null?'—':rate(success,fail).toFixed(1)+'%';
- $('payloadTotal').textContent=payloadTotal===null?'—':fmtN(payloadTotal);
- $('payloadFoot').textContent=payloadTotal===null?'Not available by launching state in this dataset':'Payloads reaching orbit, '+d.from+'–'+d.to;
- const scopeLabel=d.isScoped?' · filtered launching state':' · global archive';
+ $('payloadTotal').textContent=fmtN(payloadTotal.toFixed(1))+' t';
+ $('payloadFoot').textContent='Payload mass delivered to orbit, tonnes · '+d.from+'–'+d.to;
+ const scopeLabel=d.isScoped?' · country-filtered':' · global archive';
  $('totalFoot').textContent=d.from+'–'+d.to+' · '+years.length+' annual records'+scopeLabel+(d.to===Math.max(...annual.map(r=>r.year))?' · latest year partial':'');
  $('successFoot').textContent=total?((success/total)*100).toFixed(1)+'% of attempts':'No records in selected range';
  $('failureFoot').textContent=total?((fail/total)*100).toFixed(1)+'% of attempts':'No records in selected range';
@@ -173,10 +176,10 @@ function render(){
  const decades={};years.forEach(r=>{const dec=Math.floor(r.year/10)*10;if(!decades[dec])decades[dec]={s:0,f:0};decades[dec].s+=r.successes;decades[dec].f+=r.failures});
  const decs=Object.entries(decades).sort((a,b)=>Number(a[0])-Number(b[0]));
  makeChart('decadeChart','line',decs.map(x=>x[0]+'s'),[{label:'Success rate',data:decs.map(x=>rate(x[1].s,x[1].f)===null?null:Number(rate(x[1].s,x[1].f).toFixed(1))),borderColor:'#54d6e8',backgroundColor:'#54d6e833',pointRadius:3,tension:.25,fill:true}],{scales:{x:{ticks:{color:'#8ea0bb',font:{size:9}},grid:{color:'#23334d'}},y:{min:0,max:100,ticks:{color:'#8ea0bb',callback:v=>v+'%'},grid:{color:'#23334d'}}}});
- const payloadYears=d.baseYears;
- makeChart('payloadChart','line',payloadYears.map(r=>String(r.year)+(r.year===2026?'*':'')),[{label:'Payloads to orbit (all states)',data:payloadYears.map(r=>r.payloads),borderColor:'#bd8cff',backgroundColor:'#bd8cff33',pointRadius:2,tension:.22,fill:true}],{scales:{x:{ticks:{color:'#8ea0bb',font:{size:9},maxTicksLimit:8},grid:{color:'#23334d'}},y:{beginAtZero:true,ticks:{color:'#8ea0bb'},grid:{color:'#23334d'}}}});
+ const payloadYears=years;
+ makeChart('payloadChart','line',payloadYears.map(r=>String(r.year)+(r.year===2026?'*':'')),[{label:'Payload mass to orbit (tonnes)',data:payloadYears.map(r=>Number(r.payloads.toFixed(1))),borderColor:'#bd8cff',backgroundColor:'#bd8cff33',pointRadius:2,tension:.22,fill:true}],{scales:{x:{ticks:{color:'#8ea0bb',font:{size:9},maxTicksLimit:8},grid:{color:'#23334d'}},y:{beginAtZero:true,ticks:{color:'#8ea0bb'},grid:{color:'#23334d'}}}});
  $('stateRows').innerHTML=byState.slice(0,30).map(x=>'<tr><td class="mission">'+escapeHTML(x.name)+'</td><td>'+fmtN(x.attempts)+'</td><td>'+fmtN(x.successes)+'</td><td>'+fmtN(x.failures)+'</td><td>'+(rate(x.successes,x.failures)===null?'—':rate(x.successes,x.failures).toFixed(1)+'%')+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No state rows for these filters.</td></tr>';
- $('yearRows').innerHTML=[...years].reverse().map(r=>'<tr><td class="mission">'+r.year+(r.year===2026?' *':'')+'</td><td>'+fmtN(r.attempts)+'</td><td>'+fmtN(r.successes)+'</td><td>'+fmtN(r.failures)+'</td><td>'+(rate(r.successes,r.failures)===null?'—':rate(r.successes,r.failures).toFixed(1)+'%')+'</td><td>'+(d.isScoped?'—':fmtN(r.payloads))+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No annual rows for these filters.</td></tr>';
+ $('yearRows').innerHTML=[...years].reverse().map(r=>'<tr><td class="mission">'+r.year+(r.year===2026?' *':'')+'</td><td>'+fmtN(r.attempts)+'</td><td>'+fmtN(r.successes)+'</td><td>'+fmtN(r.failures)+'</td><td>'+(rate(r.successes,r.failures)===null?'—':rate(r.successes,r.failures).toFixed(1)+'%')+'</td><td>'+fmtN(r.payloads.toFixed(1))+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No annual rows for these filters.</td></tr>';
  insightsFor(d,total,success,fail,byState);
 }
 async function load(){
