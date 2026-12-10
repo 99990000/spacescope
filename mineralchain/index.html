@@ -20,7 +20,7 @@ h1{font-size:clamp(32px,4vw,54px);line-height:1.04;letter-spacing:-.045em;margin
 .filters{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:12px;background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:12px;box-shadow:var(--shadow)}
 .filter label{display:block;color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;margin:0 0 7px}
 select{width:100%;border:1px solid #3b4b50;border-radius:7px;background:#111b20;color:var(--ink);padding:10px 11px;outline:none}select:focus{border-color:var(--copper);box-shadow:0 0 0 2px #d58b5225}
-.range-row{display:flex;gap:8px}.range-row select{min-width:0}
+.range-row{display:flex;gap:8px}.range-control{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.range-control span{font-size:8px;color:var(--muted);letter-spacing:.12em;font-weight:800}.range-row select{min-width:0;padding:8px 9px}
 .notice{display:none;margin:15px 0 0;padding:11px 14px;border:1px solid #885e3d;border-radius:8px;background:#38271e;color:#f0c69e;font-size:12px}.notice.show{display:block}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:17px 0}.kpi{background:linear-gradient(145deg,#1c2a30,#172228);border:1px solid var(--line);border-radius:10px;padding:16px 17px;min-height:112px;box-shadow:var(--shadow)}
 .kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:750}.kpi-value{font-size:clamp(23px,2.5vw,33px);letter-spacing:-.04em;font-weight:760;margin:9px 0 3px}.kpi-detail{color:var(--muted);font-size:11px}
@@ -45,28 +45,28 @@ select{width:100%;border:1px solid #3b4b50;border-radius:7px;background:#111b20;
 </header>
 <section class="hero">
   <div><div class="eyebrow">Supply • Trade • Concentration</div><h1>Follow the minerals<br>powering the future.</h1><p>Explore where critical minerals are produced, how they move through international trade, and how concentrated their supply has become. Compare country-level patterns across five strategic materials.</p></div>
-  <div class="hero-note"><strong>Historical coverage: 1970–2024</strong>Country-level annual statistics compiled from the British Geological Survey's World Mineral Statistics. Figures are reported quantities, not live market data.</div>
+  <div class="hero-note"><strong id="coverageTitle">Historical coverage varies by measure</strong><span id="coverageText">Mine-production data extends to 2024. Trade statistics have narrower country coverage; the dashboard flags incomplete reporting. Figures are historical reported quantities, not live market data.</span></div>
 </section>
 <section class="filters" aria-label="Dashboard filters">
   <div class="filter"><label for="mineralSelect">Critical mineral</label><select id="mineralSelect"><option value="copper">Copper</option><option value="lithium">Lithium</option><option value="nickel">Nickel</option><option value="cobalt">Cobalt</option><option value="graphite">Natural graphite</option></select></div>
   <div class="filter"><label for="metricSelect">Supply-chain measure</label><select id="metricSelect"><option value="Production">Mine production</option><option value="Imports">Imports</option><option value="Exports">Exports</option></select></div>
-  <div class="filter"><label for="yearSelect">Selected year</label><select id="yearSelect"><option>2024</option></select></div>
-  <div class="filter"><label>Compare period</label><div class="range-row"><select id="fromYear" aria-label="Start year"></select><select id="toYear" aria-label="End year"></select></div></div>
-  <div class="filter"><label for="countrySelect">Country spotlight</label><select id="countrySelect"><option value="">Select country</option></select></div>
+  <div class="filter"><label for="yearSelect">Year to inspect</label><select id="yearSelect"><option>2024</option></select></div>
+  <div class="filter"><label>Compare period</label><div class="range-row"><div class="range-control"><span>FROM</span><select id="fromYear" aria-label="Comparison start year"></select></div><div class="range-control"><span>TO</span><select id="toYear" aria-label="Comparison end year"></select></div></div></div>
+  <div class="filter"><label for="countrySelect">Country to inspect</label><select id="countrySelect"><option value="">Select country</option></select></div>
 </section>
 <div id="notice" class="notice" role="status"></div>
 <section class="kpis" aria-label="Summary indicators">
-  <div class="kpi"><div class="kpi-label" id="kpiTotalLabel">Recorded production</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-detail" id="kpiTotalDetail">Reported countries summed</div></div>
-  <div class="kpi"><div class="kpi-label">Largest reporting country</div><div class="kpi-value" id="kpiLeader">—</div><div class="kpi-detail" id="kpiLeaderDetail">—</div></div>
-  <div class="kpi"><div class="kpi-label">Top-three share</div><div class="kpi-value" id="kpiShare">—</div><div class="kpi-detail">Of reported country total</div></div>
-  <div class="kpi"><div class="kpi-label">Reporting countries</div><div class="kpi-value" id="kpiCount">—</div><div class="kpi-detail">With a reported value in selected year</div></div>
+  <div class="kpi"><div class="kpi-label" id="kpiTotalLabel">Reported quantity (sum)</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-detail" id="kpiTotalDetail">Sum of country records shown below; not necessarily a world total</div></div>
+  <div class="kpi"><div class="kpi-label" id="kpiLeaderLabel">Largest reporting country</div><div class="kpi-value" id="kpiLeader">—</div><div class="kpi-detail" id="kpiLeaderDetail">—</div></div>
+  <div class="kpi"><div class="kpi-label">Top 3 share of reported total</div><div class="kpi-value" id="kpiShare">—</div><div class="kpi-detail" id="kpiShareDetail">Based only on countries with published records</div></div>
+  <div class="kpi"><div class="kpi-label">Countries reporting</div><div class="kpi-value" id="kpiCount">—</div><div class="kpi-detail">Countries with a published value in the selected year</div></div>
 </section>
 <main class="grid-main">
-  <section class="panel"><div class="panel-head"><div><h2 id="rankTitle">Country ranking</h2><div class="panel-sub" id="rankSub">Top reporting countries in selected year</div></div><span class="tag">Country ranking</span></div><div id="rankingChart" class="chart"></div></section>
-  <section class="panel"><div class="panel-head"><div><h2 id="trendTitle">Production trend</h2><div class="panel-sub" id="trendSub">Leading countries across selected period</div></div><span class="tag">Time series</span></div><div id="trendChart" class="chart"></div><div id="trendLegend" class="legend"></div></section>
-  <section class="panel"><div class="panel-head"><div><h2>Supply concentration</h2><div class="panel-sub">Share held by the three largest reporting countries</div></div><span class="tag">Concentration</span></div><div id="concentrationChart" class="chart small"></div></section>
-  <section class="panel"><div class="panel-head"><div><h2 id="focusTitle">Country spotlight</h2><div class="panel-sub" id="focusSub">Choose a country to inspect its period change</div></div><span class="tag">Country detail</span></div><div id="focusChart" class="chart small"></div><div id="focusSummary" class="panel-sub">Select a country from the filter or the ranking table.</div></section>
-  <section class="panel wide"><div class="panel-head"><div><h2>Country leaderboard</h2><div class="panel-sub" id="tableSub">Click a country to load its spotlight chart.</div></div><span class="tag">Selected year</span></div><div class="table-wrap"><table><thead><tr><th>Country</th><th id="tableValueHeading">Production</th><th>Share</th><th>Change vs. start year</th></tr></thead><tbody id="leaderboard"><tr><td colspan="4">Loading source data…</td></tr></tbody></table></div></section>
+  <section class="panel"><div class="panel-head"><div><h2 id="rankTitle">Reported quantity by country</h2><div class="panel-sub" id="rankSub">Countries ranked by published value in the selected year</div></div><span class="tag">Country ranking</span></div><div id="rankingChart" class="chart"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2 id="trendTitle">Historical trend by country</h2><div class="panel-sub" id="trendSub">Annual reported quantities for leading countries</div></div><span class="tag">Time series</span></div><div id="trendChart" class="chart"></div><div id="trendLegend" class="legend"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>Top-three share of reported quantity</h2><div class="panel-sub">Combined share of the three largest reporting countries (not a complete-market estimate)</div></div><span class="tag">Concentration</span></div><div id="concentrationChart" class="chart small"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2 id="focusTitle">Country detail</h2><div class="panel-sub" id="focusSub">Annual reported quantities for the selected country</div></div><span class="tag">Country detail</span></div><div id="focusChart" class="chart small"></div><div id="focusSummary" class="panel-sub">Select a country from the filter or the ranking table.</div></section>
+  <section class="panel wide"><div class="panel-head"><div><h2>Country comparison table</h2><div class="panel-sub" id="tableSub">Ranked by reported quantity. Select a row to inspect that country.</div></div><span class="tag">Selected year</span></div><div class="table-wrap"><table><thead><tr><th>Reporting country</th><th id="tableValueHeading">Reported quantity</th><th>Share of reported total</th><th id="tableChangeHeading">Change over comparison period</th></tr></thead><tbody id="leaderboard"><tr><td colspan="4">Loading source data…</td></tr></tbody></table></div></section>
 </main>
 <section class="insight-grid" id="insightGrid">
   <div class="insight"><b>Reading the dashboard</b><p>Figures are reported country values. Missing records are not treated as zero.</p></div>
