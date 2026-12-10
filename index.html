@@ -35,7 +35,7 @@
 'use strict';
 const API='https://ll.thespacedevs.com/2.3.0';let past=[],future=[],charts={};
 const $=id=>document.getElementById(id),palette=['#54d6e8','#648cff','#50d6a0','#f5bd61','#bd8cff','#ff8191','#65b7d8'];
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function statusOf(x){const s=(x.status?.name||'Unknown').toLowerCase();if(s.includes('success'))return 'Success';if(s.includes('partial'))return 'Partial Failure';if(s.includes('failure'))return 'Failure';if(s.includes('go')||s.includes('tbd')||s.includes('hold'))return 'Upcoming';return 'Other'}
 function mission(x){return x.name||x.mission?.name||'Unnamed mission'}
 function provider(x){return x.launch_service_provider?.name||x.launch_service_provider?.abbrev||'Unknown'}
