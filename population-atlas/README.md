@@ -15,6 +15,9 @@ https://99990000.github.io/spacescope/population-atlas/
 - Regional population-share pie chart.
 - Top-country population ranking.
 - Country population added over the selected period.
+- Search suggestions and an exact country-selection view.
+- Country-specific start population, end population, people added/lost, total percentage change and compound annual growth rate (CAGR).
+- Country-specific annual population trend chart for the selected year range.
 - World population growth by decade.
 - Top 10 country population concentration versus the rest of the world.
 - Regional comparison table: starting population, ending population, people added, percent change and world share.
@@ -27,7 +30,7 @@ The page reads its historical data from `population-data.json`, bundled in this 
 
 The bundled file contains annual population observations for **215 countries and economies from 1960 through 2025**, the World total and the seven World Bank regional aggregates. Country observations come from World Bank World Development Indicators, indicator **SP.POP.TOTL — Population, total**, packaged in the [DataHub population dataset](https://github.com/datasets/population). Country-to-region assignments are from [World Bank country classification metadata](https://github.com/MafiAtUN/country-classification-commons).
 
-The World Bank reports population as a midyear estimate and counts all residents regardless of legal status or citizenship. The latest year in the bundled series is 2025. The regional pie and regional trajectories use the published World Bank regional aggregate series. Country charts and tables exclude aggregate rows to avoid double counting. Country population added is the end-year value minus the start-year value. Decade growth uses the first and last available years in each decade within the chosen year range. Top 10 concentration compares the ten largest country observations with the World total.
+The World Bank reports population as a midyear estimate and counts all residents regardless of legal status or citizenship. The latest year in the bundled series is 2025. The regional pie and regional trajectories use the published World Bank regional aggregate series. Country charts and tables exclude aggregate rows to avoid double counting. Country population added is the end-year value minus the start-year value. For an exact country selection, the focus panel also calculates percentage change = (end population ÷ start population − 1) × 100, and compound annual growth rate (CAGR) = (end population ÷ start population)^(1 ÷ elapsed years) − 1. The selected country's annual trend chart uses the same start and end years. Decade growth uses the first and last available years in each decade within the chosen year range. Top 10 concentration compares the ten largest country observations with the World total.
 
 Population counts alone do not measure age structure, migration causes, fertility, mortality, population density or urbanisation; those topics need separate datasets.
 
